@@ -16,12 +16,13 @@ export function createRequest(input: unknown): CreateRequestResult {
   const parsed = RequestInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error };
 
-  const request: WorkRequest = {
+  // Frozen, so callers cannot change a stored request through a returned reference.
+  const request: WorkRequest = Object.freeze({
     ...parsed.data,
     id: crypto.randomUUID(),
     status: "open",
     createdAt: new Date().toISOString(),
-  };
+  });
   store.requests = [request, ...store.requests];
   return { ok: true, request };
 }

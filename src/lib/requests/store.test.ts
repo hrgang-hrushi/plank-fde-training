@@ -75,4 +75,14 @@ describe("listRequests", () => {
 
     expect(listRequests()).toHaveLength(1);
   });
+
+  test("returns requests that cannot be changed in place", () => {
+    createRequest(valid);
+    const [request] = listRequests();
+
+    expect(() => {
+      (request as { status: string }).status = "done";
+    }).toThrow(TypeError);
+    expect(listRequests()[0].status).toBe("open");
+  });
 });

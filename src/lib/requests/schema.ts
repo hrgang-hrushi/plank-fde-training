@@ -27,8 +27,11 @@ export const RequestSchema = RequestInputSchema.extend({
   createdAt: z.iso.datetime(),
 });
 
-export type RequestInput = z.input<typeof RequestInputSchema>;
-export type WorkRequest = z.infer<typeof RequestSchema>;
+/** Validated input, with defaults applied. */
+export type RequestInput = z.infer<typeof RequestInputSchema>;
+/** Raw input before validation, e.g. from a form or request body. */
+export type RequestDraft = z.input<typeof RequestInputSchema>;
+export type WorkRequest = Readonly<z.infer<typeof RequestSchema>>;
 export type Team = (typeof TEAMS)[number];
 export type Priority = (typeof PRIORITIES)[number];
 export type Status = (typeof STATUSES)[number];
