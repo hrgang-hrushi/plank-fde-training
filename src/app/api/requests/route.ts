@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { filterRequests, parseRequestFilters } from "@/lib/requests/filters";
 import { createRequest, listRequests } from "@/lib/requests/store";
 import type { z } from "zod";
 import type { ErrorResponse, GetResponse, PostResponse } from "./types";
@@ -11,10 +12,13 @@ function toIssues(error: z.ZodError): ErrorResponse["issues"] {
   }));
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   // The store changes at runtime, so answer from the running server.
   await connection();
-  const body: GetResponse = { requests: await listRequests() };
+  const filters = parseRequestFilters(new URL(request.url).searchParams);
+  const body: GetResponse = {
+    requests: filterRequests(await listRequests(), filters),
+  };
   return Response.json(body);
 }
 

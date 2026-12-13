@@ -20,13 +20,17 @@ function post(body: string): Request {
   });
 }
 
+function get(query = ""): Request {
+  return new Request(`${URL}${query}`);
+}
+
 beforeEach(() => {
   resetRequests();
 });
 
 describe("GET /api/requests", () => {
   test("returns an empty list when there are no requests", async () => {
-    const response = await GET();
+    const response = await GET(get());
 
     expect(response.status).toBe(200);
     expect(GetResponseSchema.parse(await response.json())).toEqual({
@@ -38,8 +42,33 @@ describe("GET /api/requests", () => {
     await POST(post(JSON.stringify({ title: "First", team: "support" })));
     await POST(post(JSON.stringify({ title: "Second", team: "finance" })));
 
-    const body = GetResponseSchema.parse(await (await GET()).json());
+    const body = GetResponseSchema.parse(await (await GET(get())).json());
     expect(body.requests.map((r) => r.title)).toEqual(["Second", "First"]);
+  });
+
+  test("filters by team and status", async () => {
+    await POST(post(JSON.stringify({ title: "Support", team: "support" })));
+    await POST(post(JSON.stringify({ title: "Finance", team: "finance" })));
+
+    const byTeam = GetResponseSchema.parse(
+      await (await GET(get("?team=support&status=open"))).json(),
+    );
+    const byStatus = GetResponseSchema.parse(
+      await (await GET(get("?status=done"))).json(),
+    );
+
+    expect(byTeam.requests.map((r) => r.title)).toEqual(["Support"]);
+    expect(byStatus.requests).toEqual([]);
+  });
+
+  test("ignores unknown filter values", async () => {
+    await POST(post(JSON.stringify({ title: "Support", team: "support" })));
+
+    const body = GetResponseSchema.parse(
+      await (await GET(get("?team=marketing&status=lost"))).json(),
+    );
+
+    expect(body.requests.map((r) => r.title)).toEqual(["Support"]);
   });
 });
 
