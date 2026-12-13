@@ -1,0 +1,34 @@
+import { z } from "zod";
+
+export const TEAMS = [
+  "operations",
+  "finance",
+  "support",
+  "engineering",
+  "people",
+] as const;
+export const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
+export const STATUSES = ["open", "in_progress", "done", "cancelled"] as const;
+
+export const TITLE_MIN = 3;
+export const TITLE_MAX = 120;
+export const DETAILS_MAX = 2000;
+
+export const RequestInputSchema = z.object({
+  title: z.string().trim().min(TITLE_MIN).max(TITLE_MAX),
+  details: z.string().trim().max(DETAILS_MAX).default(""),
+  team: z.enum(TEAMS),
+  priority: z.enum(PRIORITIES).default("medium"),
+});
+
+export const RequestSchema = RequestInputSchema.extend({
+  id: z.string(),
+  status: z.enum(STATUSES),
+  createdAt: z.iso.datetime(),
+});
+
+export type RequestInput = z.input<typeof RequestInputSchema>;
+export type WorkRequest = z.infer<typeof RequestSchema>;
+export type Team = (typeof TEAMS)[number];
+export type Priority = (typeof PRIORITIES)[number];
+export type Status = (typeof STATUSES)[number];
