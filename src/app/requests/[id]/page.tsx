@@ -67,6 +67,10 @@ async function RequestDetail({ id }: { id: string }) {
         <dd>
           <StatusBadge status={request.status} />
         </dd>
+        <dt className="text-muted-foreground">ID</dt>
+        <dd>
+          <code className="text-xs break-all">{request.id}</code>
+        </dd>
         <dt className="text-muted-foreground">Created</dt>
         <dd>
           <time dateTime={request.createdAt}>
