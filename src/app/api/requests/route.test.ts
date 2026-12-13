@@ -1,0 +1,76 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { resetRequests } from "@/lib/requests/store";
+import { GET, POST } from "./route";
+import {
+  ErrorResponseSchema,
+  GetResponseSchema,
+  PostResponseSchema,
+} from "./types";
+
+// connection() needs a Next.js request scope; outside one it is a no-op here.
+vi.mock("next/server", () => ({ connection: async () => {} }));
+
+const URL = "http://localhost/api/requests";
+
+function post(body: string): Request {
+  return new Request(URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+  });
+}
+
+beforeEach(() => {
+  resetRequests();
+});
+
+describe("GET /api/requests", () => {
+  test("returns an empty list when there are no requests", async () => {
+    const response = await GET();
+
+    expect(response.status).toBe(200);
+    expect(GetResponseSchema.parse(await response.json())).toEqual({
+      requests: [],
+    });
+  });
+
+  test("returns created requests newest first", async () => {
+    await POST(post(JSON.stringify({ title: "First", team: "support" })));
+    await POST(post(JSON.stringify({ title: "Second", team: "finance" })));
+
+    const body = GetResponseSchema.parse(await (await GET()).json());
+    expect(body.requests.map((r) => r.title)).toEqual(["Second", "First"]);
+  });
+});
+
+describe("POST /api/requests", () => {
+  test("creates a request and returns 201", async () => {
+    const response = await POST(
+      post(JSON.stringify({ title: " Book travel ", team: "people" })),
+    );
+
+    expect(response.status).toBe(201);
+    const body = PostResponseSchema.parse(await response.json());
+    expect(body).toMatchObject({
+      title: "Book travel",
+      team: "people",
+      priority: "medium",
+      status: "open",
+    });
+  });
+
+  test("returns 400 with issues for invalid input", async () => {
+    const response = await POST(post(JSON.stringify({ title: "x" })));
+
+    expect(response.status).toBe(400);
+    const body = ErrorResponseSchema.parse(await response.json());
+    expect(body.issues.length).toBeGreaterThan(0);
+  });
+
+  test("returns 400 for a body that is not JSON", async () => {
+    const response = await POST(post("{not json"));
+
+    expect(response.status).toBe(400);
+    ErrorResponseSchema.parse(await response.json());
+  });
+});
