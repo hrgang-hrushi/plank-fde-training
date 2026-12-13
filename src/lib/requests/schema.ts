@@ -21,9 +21,11 @@ export const RequestInputSchema = z.object({
   priority: z.enum(PRIORITIES).default("medium"),
 });
 
+export const StatusSchema = z.enum(STATUSES);
+
 export const RequestSchema = RequestInputSchema.extend({
   id: z.string(),
-  status: z.enum(STATUSES),
+  status: StatusSchema,
   createdAt: z.iso.datetime(),
 });
 

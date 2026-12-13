@@ -23,6 +23,12 @@ function fakeRedis(): RedisSortedSetClient & {
       sets.set(key, set);
       return isNew ? 1 : 0;
     },
+    async zrem(key, member) {
+      const set = new Map(sets.get(key));
+      const existed = set.delete(member);
+      sets.set(key, set);
+      return existed ? 1 : 0;
+    },
     async zrange(key) {
       return [...(sets.get(key) ?? new Map<string, number>())]
         .sort(([a, x], [b, y]) => y - x || b.localeCompare(a))
@@ -133,6 +139,40 @@ describe("get", () => {
       expect(await repository.get("missing")).toBeNull();
     },
   );
+});
+
+describe.each([
+  ["memory", () => createMemoryRepository()],
+  ["redis", () => createRedisRepository(fakeRedis(), REDIS_KEY)],
+] as const)("%s repository: get and update", (_name, make) => {
+  test("finds a stored request by id", async () => {
+    const repository = make();
+    await repository.add(request("Wanted"));
+    await repository.add(request("Other"));
+
+    expect((await repository.get("Wanted"))?.title).toBe("Wanted");
+    expect(await repository.get("missing")).toBeNull();
+  });
+
+  test("replaces a request in place, keeping one copy and the order", async () => {
+    const repository = make();
+    const first = request("First");
+    await repository.add(first);
+    await repository.add(request("Second"));
+
+    await repository.update({ ...first, status: "done" });
+
+    const all = await repository.all();
+    expect(all.map((r) => [r.title, r.status])).toEqual([
+      ["Second", "open"],
+      ["First", "done"],
+    ]);
+    expect(Object.isFrozen(await repository.get("First"))).toBe(true);
+  });
+
+  test("throws when updating a request that is not stored", async () => {
+    await expect(make().update(request("Ghost"))).rejects.toThrow(/not found/);
+  });
 });
 
 describe("chooseRepository", () => {

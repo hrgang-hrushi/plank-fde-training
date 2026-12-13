@@ -7,9 +7,13 @@ import {
   PriorityBadge,
   StatusBadge,
   TeamBadge,
+  formatLabel,
 } from "@/components/request-badges";
 import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
 import { getRequest } from "@/lib/requests/store";
+import { nextStatuses } from "@/lib/requests/transitions";
+import { changeStatus } from "./actions";
 
 export const metadata: Metadata = { title: "Request" };
 
@@ -78,6 +82,23 @@ async function RequestDetail({ id }: { id: string }) {
           </time>
         </dd>
       </dl>
+      <section aria-labelledby="change-status" className="flex flex-col gap-3">
+        <h2
+          id="change-status"
+          className="text-sm font-medium text-muted-foreground"
+        >
+          Change status
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {nextStatuses(request.status).map((status) => (
+            <form key={status} action={changeStatus.bind(null, id, status)}>
+              <Button type="submit" variant="outline">
+                {formatLabel(status)}
+              </Button>
+            </form>
+          ))}
+        </div>
+      </section>
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-muted-foreground">Details</h2>
         {request.details ? (

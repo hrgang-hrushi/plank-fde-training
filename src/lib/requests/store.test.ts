@@ -4,6 +4,7 @@ import {
   getRequest,
   listRequests,
   resetRequests,
+  updateRequestStatus,
 } from "./store";
 
 const valid = { title: "Order laptops", team: "operations" };
@@ -63,6 +64,70 @@ describe("createRequest", () => {
     if (!result.ok) return;
     expect(result.request.status).toBe("open");
   });
+});
+
+async function created() {
+  const result = await createRequest(valid);
+  if (!result.ok) throw new Error("setup failed");
+  return result.request;
+}
+
+describe("updateRequestStatus", () => {
+  test("changes the status and stores it", async () => {
+    const request = await created();
+
+    const result = await updateRequestStatus(request.id, "in_progress");
+
+    expect(result).toEqual({
+      ok: true,
+      request: { ...request, status: "in_progress" },
+    });
+    expect((await getRequest(request.id))?.status).toBe("in_progress");
+  });
+
+  test("returns a frozen request and leaves the old one unchanged", async () => {
+    const request = await created();
+
+    const result = await updateRequestStatus(request.id, "done");
+
+    if (!result.ok) throw new Error("expected ok");
+    expect(Object.isFrozen(result.request)).toBe(true);
+    expect(request.status).toBe("open");
+  });
+
+  test("rejects a status that does not exist", async () => {
+    const request = await created();
+
+    const result = await updateRequestStatus(request.id, "archived");
+
+    expect(result).toEqual({ ok: false, reason: "invalid_status" });
+    expect((await getRequest(request.id))?.status).toBe("open");
+  });
+
+  test("reports an unknown id", async () => {
+    expect(await updateRequestStatus("missing", "done")).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+  });
+
+  test.each(["done", "cancelled"] as const)(
+    "refuses to move a %s request back to open",
+    async (closed) => {
+      const request = await created();
+      await updateRequestStatus(request.id, closed);
+
+      const result = await updateRequestStatus(request.id, "open");
+
+      expect(result).toEqual({
+        ok: false,
+        reason: "invalid_transition",
+        from: closed,
+        to: "open",
+      });
+      expect((await getRequest(request.id))?.status).toBe(closed);
+    },
+  );
 });
 
 describe("listRequests", () => {

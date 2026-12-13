@@ -6,13 +6,12 @@ export interface RequestRepository {
   all(): Promise<WorkRequest[]>;
   /** The request with this id, or null when there is none. */
   get(id: string): Promise<WorkRequest | null>;
+  /** Replaces the stored request with the same id. Throws if there is none. */
+  update(request: WorkRequest): Promise<void>;
 }
 
-function findById(
-  requests: readonly WorkRequest[],
-  id: string,
-): WorkRequest | null {
-  return requests.find((request) => request.id === id) ?? null;
+function notFound(id: string): Error {
+  return new Error(`Request ${id} not found`);
 }
 
 /** Validates a stored record and freezes it, so callers cannot change it in place. */
@@ -33,7 +32,16 @@ export function createMemoryRepository(): RequestRepository & {
       return [...requests];
     },
     async get(id) {
-      return findById(requests, id);
+      return requests.find((stored) => stored.id === id) ?? null;
+    },
+    async update(request) {
+      if (!requests.some((stored) => stored.id === request.id)) {
+        throw notFound(request.id);
+      }
+      const replacement = Object.freeze({ ...request });
+      requests = requests.map((stored) =>
+        stored.id === request.id ? replacement : stored,
+      );
     },
     clear() {
       requests = [];
@@ -47,6 +55,7 @@ export type RedisSortedSetClient = {
     key: string,
     scoreMember: { score: number; member: string },
   ): Promise<number | null>;
+  zrem(key: string, member: string): Promise<number>;
   zrange(
     key: string,
     min: number,
@@ -69,25 +78,45 @@ export function createRedisRepository(
   redis: RedisSortedSetClient,
   key: string,
 ): RequestRepository {
+  async function rows(): Promise<{ raw: string; request: WorkRequest }[]> {
+    const members = await redis.zrange(key, 0, -1, { rev: true });
+    return members.map((raw) => ({
+      raw,
+      request: toStoredRequest(JSON.parse(raw)),
+    }));
+  }
+
+  async function add(request: WorkRequest): Promise<void> {
+    await redis.zadd(key, {
+      score: Date.parse(request.createdAt),
+      member: JSON.stringify(request),
+    });
+  }
+
   return {
-    async add(request) {
-      await redis.zadd(key, {
-        score: Date.parse(request.createdAt),
-        member: JSON.stringify(request),
-      });
+    add,
+    async all() {
+      return (await rows()).map(({ request }) => request);
     },
-    all,
     // Members are whole JSON records, so there is no id index to look up:
     // scan the set. Fine at this scale; add an id → record hash if it grows.
     async get(id) {
-      return findById(await all(), id);
+      return (
+        (await rows()).find(({ request }) => request.id === id)?.request ?? null
+      );
+    },
+    // Members are whole JSON documents, so an update writes the new member
+    // and removes the old one. Writing first means a failure in between
+    // leaves a duplicate rather than losing the request.
+    async update(request) {
+      const old = (await rows()).find((row) => row.request.id === request.id);
+      if (!old) throw notFound(request.id);
+      const replacement = JSON.stringify(request);
+      if (replacement === old.raw) return;
+      await add(request);
+      await redis.zrem(key, old.raw);
     },
   };
-
-  async function all(): Promise<WorkRequest[]> {
-    const rows = await redis.zrange(key, 0, -1, { rev: true });
-    return rows.map((row) => toStoredRequest(JSON.parse(row)));
-  }
 }
 
 export type RepositoryOptions = {
