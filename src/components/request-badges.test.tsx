@@ -24,4 +24,10 @@ describe("request badges", () => {
       renderToStaticMarkup(<StatusBadge status="in_progress" />),
     ).toContain("In progress");
   });
+
+  test("TeamBadge shows the team as a readable label", () => {
+    expect(renderToStaticMarkup(<TeamBadge team="people" />)).toContain(
+      "People",
+    );
+  });
 });
