@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -8,9 +9,11 @@ import {
 } from "@/components/ui/card";
 import { config } from "@/lib/config";
 
+export const metadata: Metadata = { title: "Settings" };
+
 export default function SettingsPage() {
   return (
-    <main className="mx-auto max-w-xl p-6">
+    <div className="max-w-xl">
       <Card>
         <CardHeader>
           <CardTitle>Settings</CardTitle>
@@ -29,6 +32,6 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }
