@@ -1,6 +1,6 @@
 # WorkBot backlog
 
-A mirror of the Linear team **WB** (WorkBot). Each ticket has 2 to 4 acceptance criteria and a size: **S** is under an hour, **M** is 2 to 4 hours. Tickets with a screen link their Figma frame.
+A mirror of the Linear team **WB** (WorkBot): https://linear.app/hershey/team/WB. Designs: [WorkBot screens](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg) in Figma. Each ticket has 2 to 4 acceptance criteria and a size: **S** is under an hour, **M** is 2 to 4 hours. Tickets with a screen link their Figma frame.
 
 A request is a piece of work filed for a team (operations, finance, support, ...). Requests have a title, details, a team, a priority and a status.
 
@@ -23,45 +23,45 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 
 - An unknown path returns the custom 404 page; `/robots.txt` and `/icon.svg` are served; pages have a title template; a footer shows on every page.
 
-## Day 3
+## Day 3 (done)
 
-### WB-5 Request data model · S
+### WB-5 Request data model · S · Done
 
 - A Zod schema `RequestInput` validates `title` (trimmed, 3–120 chars), `details` (trimmed, up to 2000 chars, default `""`), `team` (one of `operations`, `finance`, `support`, `engineering`, `people`) and `priority` (one of `low`, `medium`, `high`, `urgent`, default `medium`); the type is exported with `z.infer`.
 - `createRequest(input)` validates the input, assigns an `id`, `status: "open"` and `createdAt`, stores it and returns it; invalid input is rejected with the Zod issues and nothing is stored.
 - `listRequests()` returns every stored request, newest first. The store is an in-memory list shared through `globalThis`, so it survives hot reloads.
 - Unit tests cover trimming, defaults, rejection, and newest-first order.
 
-### WB-6 Intake form · M · Figma: _Requests / New_
+### WB-6 Intake form · M · Done · Figma: [Requests / New](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=3-2)
 
 - `/requests/new` has fields for title (Input), details (Textarea), team and priority (NativeSelect), with the select options taken from the schema's lists.
 - The form submits through a Server Action; invalid input shows each error under its field and keeps the values entered.
 - Valid input creates the request and redirects to `/requests`.
 
-### WB-7 Requests list · S · Figma: _Requests / List_
+### WB-7 Requests list · S · Done · Figma: [Requests / List](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=2-2)
 
 - `/requests` shows every request in a Table, newest first: title, team, priority and status, with Badges for priority and status.
 - With no requests it shows an empty state with a button to `/requests/new`; otherwise a "New request" button sits above the table.
 - The site header links to `/requests`.
 
-### WB-8 Requests API · S
+### WB-8 Requests API · S · Done
 
 - `GET /api/requests` returns `{ requests: [...] }`, newest first.
 - `POST /api/requests` validates the body with the same schema as WB-5: `201` with the created request, `400` with the issues for invalid input or invalid JSON.
 - Tests parse every response through a response schema.
 
-### WB-9 Admin console shell · S · Figma: _Admin / Shell_
+### WB-9 Admin console shell · S · Done · Figma: [Admin / Overview](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=4-2)
 
 - `/admin` has a layout with side navigation to Overview and Settings that marks the current page.
 - The layout wraps every page under `/admin`.
 
-### WB-10 Admin overview · M · Figma: _Admin / Overview_
+### WB-10 Admin overview · M · Done · Figma: [Admin / Overview](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=4-2)
 
 - `/admin` shows one Card per status with its count of requests.
 - Below the cards, the 5 latest requests are listed with title, team and priority, each linking to the list.
 - Counts and the list read the store at request time, so a new request appears without a deploy.
 
-### WB-11 Move settings into the admin console · S
+### WB-11 Move settings into the admin console · S · Done · Figma: [Admin / Settings](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=1-2)
 
 - The settings page moves from `/settings` to `/admin/settings`, inside the admin layout.
 - `/settings` redirects permanently to `/admin/settings`, and every link in the app points to the new path.
@@ -103,19 +103,19 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 
 ## Day 5
 
-### WB-18 Persist requests in a database · M
+### WB-18 Persist requests in a database · M · Done (pulled forward to Day 3)
 
-- Requests are stored in a hosted database instead of memory, behind the same `createRequest` / `listRequests` functions.
+- Requests are stored in a hosted database (Upstash Redis) instead of memory, behind the same `createRequest` / `listRequests` functions.
 - Requests survive a redeploy; the connection string is read only in `src/lib/config.ts` and named in `.env.example`.
 - Existing tests pass against an in-memory implementation of the same interface.
 
-### WB-19 Draft a request with AI · M · Figma: _Requests / New_
+### WB-19 Draft a request with AI · M · Figma: [Requests / New](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=3-2)
 
 - On the intake form, a "Draft with AI" button turns one sentence into a suggested title, details, team and priority.
 - The suggestion fills the form for review; nothing is saved until the user submits.
 - The model's output is validated with the request schema; invalid output shows an error and leaves the form unchanged.
 
-### WB-20 Overview chart of requests per team · S · Figma: _Admin / Overview_
+### WB-20 Overview chart of requests per team · S · Figma: [Admin / Overview](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=4-2)
 
 - The admin overview shows a bar chart of open requests per team.
 - Teams with no open requests show as zero.
