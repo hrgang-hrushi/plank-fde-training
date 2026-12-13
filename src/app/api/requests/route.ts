@@ -14,7 +14,7 @@ function toIssues(error: z.ZodError): ErrorResponse["issues"] {
 export async function GET() {
   // The store changes at runtime, so answer from the running server.
   await connection();
-  const body: GetResponse = { requests: listRequests() };
+  const body: GetResponse = { requests: await listRequests() };
   return Response.json(body);
 }
 
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     return Response.json(body, { status: 400 });
   }
 
-  const result = createRequest(input);
+  const result = await createRequest(input);
   if (!result.ok) {
     const body: ErrorResponse = {
       error: "Invalid request",

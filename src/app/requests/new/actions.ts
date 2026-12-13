@@ -13,7 +13,7 @@ export async function submitRequest(
   const parsed = parseRequestForm(formData);
   if (!parsed.ok) return { ...parsed.state, attempt: previous.attempt + 1 };
 
-  const created = createRequest(parsed.input);
+  const created = await createRequest(parsed.input);
   if (!created.ok) {
     return {
       errors: { title: ["Could not save the request. Try again."] },

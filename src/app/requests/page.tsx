@@ -45,7 +45,7 @@ export default function RequestsPage() {
 async function RequestsTable() {
   // The store changes at runtime, so read it per request, not at build time.
   await io();
-  const requests = listRequests();
+  const requests = await listRequests();
 
   if (requests.length === 0) {
     return (
