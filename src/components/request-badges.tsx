@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { Priority, Status } from "@/lib/requests/schema";
+import type { Priority, Status, Team } from "@/lib/requests/schema";
 
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
 
@@ -27,6 +27,10 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
   return (
     <Badge variant={PRIORITY_VARIANT[priority]}>{formatLabel(priority)}</Badge>
   );
+}
+
+export function TeamBadge({ team }: { team: Team }) {
+  return <Badge variant="outline">{formatLabel(team)}</Badge>;
 }
 
 export function StatusBadge({ status }: { status: Status }) {

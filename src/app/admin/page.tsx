@@ -69,7 +69,7 @@ async function Overview() {
                 >
                   <div className="min-w-0">
                     <Link
-                      href="/requests"
+                      href={`/requests/${encodeURIComponent(request.id)}`}
                       className="block truncate font-medium hover:underline"
                     >
                       {request.title}

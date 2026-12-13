@@ -75,7 +75,12 @@ async function RequestsTable() {
         {requests.map((request) => (
           <TableRow key={request.id}>
             <TableCell className="font-medium whitespace-normal">
-              {request.title}
+              <Link
+                href={`/requests/${encodeURIComponent(request.id)}`}
+                className="underline-offset-4 hover:underline"
+              >
+                {request.title}
+              </Link>
             </TableCell>
             <TableCell>{formatLabel(request.team)}</TableCell>
             <TableCell>
