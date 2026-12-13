@@ -18,6 +18,10 @@ WorkBot is the product built across the 40-day Plank AI FDE course: a Next.js we
 - Exactly one module reads `process.env`: `src/lib/config.ts`. Everything else imports from it.
 - One small feature per branch and pull request. Keep changes minimal and finish with `pnpm check` passing.
 
+## Folder instructions
+
+Some folders have their own `CLAUDE.md`, which Claude Code loads the first time it reads or edits a file there: `src/app/api/CLAUDE.md` (route shape, status codes) and `content/policies/CLAUDE.md` (policy files).
+
 ## Claude Code tooling (`.claude/`)
 
 - Skills: `/component <Name>`, `/api-route <name> [METHODS]`, `/pre-deploy`, and `/pr-review [pr-number]`.
