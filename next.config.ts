@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      { source: "/settings", destination: "/admin/settings", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

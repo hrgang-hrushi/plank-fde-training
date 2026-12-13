@@ -3,12 +3,12 @@ import { describe, expect, test } from "vitest";
 import { SiteHeader } from "@/components/site-header";
 
 describe("SiteHeader", () => {
-  test("renders the product name linking home, and links to requests and settings", () => {
+  test("renders the product name linking home, and links to requests and the admin console", () => {
     const html = renderToStaticMarkup(<SiteHeader />);
 
     expect(html).toContain("WorkBot");
     expect(html).toContain('href="/"');
     expect(html).toContain('href="/requests"');
-    expect(html).toContain('href="/settings"');
+    expect(html).toContain('href="/admin"');
   });
 });
