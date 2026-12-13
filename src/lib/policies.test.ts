@@ -22,14 +22,25 @@ updated: 2026-11-02
 Submit receipts within **30 days**.
 `;
 
-// The course started with 8; adding more is fine, losing one is not.
-const MIN_POLICIES = 8;
+// Every published policy. A published policy has a URL people link to, so
+// losing one must fail here. Add a new policy's slug when you add its file.
+const PUBLISHED = [
+  "data-handling",
+  "equipment",
+  "expenses",
+  "parental-leave",
+  "purchasing",
+  "remote-work",
+  "security",
+  "time-off",
+  "travel",
+];
 
 describe("the policy files in content/policies", () => {
-  test("are all valid, and there are at least 8 of them", async () => {
+  test("are all valid, and are exactly the published ones", async () => {
     const policies = await loadPolicies();
 
-    expect(policies.length).toBeGreaterThanOrEqual(MIN_POLICIES);
+    expect(policies.map((policy) => policy.slug).sort()).toEqual(PUBLISHED);
     for (const policy of policies) {
       expect(TEAMS).toContain(policy.team);
       expect(policy.body.trim()).not.toBe("");

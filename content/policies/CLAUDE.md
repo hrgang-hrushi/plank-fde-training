@@ -20,7 +20,8 @@ Loaded when you read or edit a file in this folder. Each `.md` file here is one 
    - `updated` is the date of the last real change, as `YYYY-MM-DD`. It must be a real date: `2026-02-30` fails.
 
 3. Write the body in Markdown. Start sections at `##`, because the page renders `title` as the `#` heading. Raw HTML is not rendered, so use Markdown only.
-4. Run `pnpm test`. It loads every file here, so a mistake fails there and not in production.
+4. Add the slug to `PUBLISHED` in `src/lib/policies.test.ts`, in alphabetical order. That list is how a deleted or renamed policy gets caught.
+5. Run `pnpm test`. It loads every file here, so a mistake fails there and not in production.
 
 ## Writing style
 
