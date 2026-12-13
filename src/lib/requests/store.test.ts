@@ -174,3 +174,20 @@ describe("getRequest", () => {
     expect(await getRequest("no-such-id")).toBeNull();
   });
 });
+
+describe("updateRequestStatus under concurrent changes", () => {
+  test("re-checks the transition rule when another change wins the race", async () => {
+    const request = await created();
+    await updateRequestStatus(request.id, "in_progress");
+
+    const [toDone, toOpen] = await Promise.all([
+      updateRequestStatus(request.id, "done"),
+      updateRequestStatus(request.id, "open"),
+    ]);
+
+    expect(toDone.ok).toBe(true);
+    expect(toOpen).toMatchObject({ ok: false, reason: "invalid_transition" });
+    expect((await getRequest(request.id))?.status).toBe("done");
+    expect(await listRequests()).toHaveLength(1);
+  });
+});

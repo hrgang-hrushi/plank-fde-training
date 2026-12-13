@@ -12,9 +12,9 @@ export function toIssues(error: z.ZodError): ErrorResponse["issues"] {
 export function errorResponse(
   status: number,
   error: string,
-  issues: ErrorResponse["issues"] = [],
+  issues?: ErrorResponse["issues"],
 ): Response {
-  const body: ErrorResponse = { error, issues };
+  const body: ErrorResponse = issues ? { error, issues } : { error };
   return Response.json(body, { status });
 }
 

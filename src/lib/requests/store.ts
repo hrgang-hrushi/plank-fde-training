@@ -56,8 +56,10 @@ export async function createRequest(
 
 export type UpdateStatusResult =
   | { ok: true; request: WorkRequest }
-  | { ok: false; reason: "invalid_status" | "not_found" }
+  | { ok: false; reason: "invalid_status" | "not_found" | "conflict" }
   | { ok: false; reason: "invalid_transition"; from: Status; to: Status };
+
+const MAX_UPDATE_ATTEMPTS = 3;
 
 /** Moves a request to a new status, if the transition rule allows it. */
 export async function updateRequestStatus(
@@ -68,20 +70,25 @@ export async function updateRequestStatus(
   if (!parsed.success) return { ok: false, reason: "invalid_status" };
   const to = parsed.data;
 
-  const current = await repository().get(id);
-  if (!current) return { ok: false, reason: "not_found" };
-  if (!canTransition(current.status, to)) {
-    return {
-      ok: false,
-      reason: "invalid_transition",
-      from: current.status,
-      to,
-    };
+  // Compare-and-swap with a few retries: if another change lands between the
+  // read and the write, re-read and check the transition rule again.
+  for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt++) {
+    const current = await repository().get(id);
+    if (!current) return { ok: false, reason: "not_found" };
+    if (!canTransition(current.status, to)) {
+      return {
+        ok: false,
+        reason: "invalid_transition",
+        from: current.status,
+        to,
+      };
+    }
+    const request: WorkRequest = Object.freeze({ ...current, status: to });
+    if (await repository().replace(current, request)) {
+      return { ok: true, request };
+    }
   }
-
-  const request: WorkRequest = Object.freeze({ ...current, status: to });
-  await repository().update(request);
-  return { ok: true, request };
+  return { ok: false, reason: "conflict" };
 }
 
 /** Every request, newest first. */

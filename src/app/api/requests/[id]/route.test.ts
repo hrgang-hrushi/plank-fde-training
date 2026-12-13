@@ -43,7 +43,7 @@ describe("PATCH /api/requests/[id]", () => {
 
     expect(response.status).toBe(400);
     const body = ErrorResponseSchema.parse(await response.json());
-    expect(body.issues[0].path).toEqual(["status"]);
+    expect(body.issues?.[0]?.path).toEqual(["status"]);
   });
 
   test("returns 400 for a body that is not JSON", async () => {
@@ -57,7 +57,9 @@ describe("PATCH /api/requests/[id]", () => {
     const response = await patch("missing", JSON.stringify({ status: "done" }));
 
     expect(response.status).toBe(404);
-    ErrorResponseSchema.parse(await response.json());
+    expect(ErrorResponseSchema.parse(await response.json())).toEqual({
+      error: "Not found",
+    });
   });
 
   test("returns 409 when a done request is moved back to open", async () => {
@@ -67,6 +69,9 @@ describe("PATCH /api/requests/[id]", () => {
     const response = await patch(id, JSON.stringify({ status: "open" }));
 
     expect(response.status).toBe(409);
-    ErrorResponseSchema.parse(await response.json());
+    expect(ErrorResponseSchema.parse(await response.json())).toMatchObject({
+      error: "Conflict",
+      issues: [{ code: "invalid_transition", path: ["status"] }],
+    });
   });
 });

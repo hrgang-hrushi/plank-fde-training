@@ -23,12 +23,23 @@ export async function PATCH(
 
   switch (result.reason) {
     case "not_found":
-      return errorResponse(404, "Request not found");
+      return errorResponse(404, "Not found");
     case "invalid_transition":
-      return errorResponse(
-        409,
-        `A ${result.from} request cannot move to ${result.to}`,
-      );
+      return errorResponse(409, "Conflict", [
+        {
+          code: "invalid_transition",
+          message: `A ${result.from} request cannot move to ${result.to}`,
+          path: ["status"],
+        },
+      ]);
+    case "conflict":
+      return errorResponse(409, "Conflict", [
+        {
+          code: "concurrent_update",
+          message: "The request changed while saving. Try again.",
+          path: [],
+        },
+      ]);
     case "invalid_status":
       // Already rejected by PatchRequestSchema above.
       return errorResponse(400, "Invalid request");

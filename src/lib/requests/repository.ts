@@ -6,12 +6,21 @@ export interface RequestRepository {
   all(): Promise<WorkRequest[]>;
   /** The request with this id, or null when there is none. */
   get(id: string): Promise<WorkRequest | null>;
-  /** Replaces the stored request with the same id. Throws if there is none. */
-  update(request: WorkRequest): Promise<void>;
+  /**
+   * Compare-and-swap: replaces `previous` with `next` only if the stored
+   * request still equals `previous`. Returns false when it changed since it
+   * was read, or is not stored, so the caller can re-read and decide again.
+   */
+  replace(previous: WorkRequest, next: WorkRequest): Promise<boolean>;
 }
 
-function notFound(id: string): Error {
-  return new Error(`Request ${id} not found`);
+/** Field-by-field equality, independent of key order. */
+function sameRequest(a: WorkRequest, b: WorkRequest): boolean {
+  const canonical = (request: WorkRequest) =>
+    JSON.stringify(
+      Object.entries(request).sort(([x], [y]) => (x < y ? -1 : 1)),
+    );
+  return canonical(a) === canonical(b);
 }
 
 /** Validates a stored record and freezes it, so callers cannot change it in place. */
@@ -34,14 +43,14 @@ export function createMemoryRepository(): RequestRepository & {
     async get(id) {
       return requests.find((stored) => stored.id === id) ?? null;
     },
-    async update(request) {
-      if (!requests.some((stored) => stored.id === request.id)) {
-        throw notFound(request.id);
-      }
-      const replacement = Object.freeze({ ...request });
-      requests = requests.map((stored) =>
-        stored.id === request.id ? replacement : stored,
+    async replace(previous, next) {
+      const stored = requests.find((request) => request.id === previous.id);
+      if (!stored || !sameRequest(stored, previous)) return false;
+      const replacement = Object.freeze({ ...next });
+      requests = requests.map((request) =>
+        request === stored ? replacement : request,
       );
+      return true;
     },
     clear() {
       requests = [];
@@ -55,7 +64,7 @@ export type RedisSortedSetClient = {
     key: string,
     scoreMember: { score: number; member: string },
   ): Promise<number | null>;
-  zrem(key: string, member: string): Promise<number>;
+  eval(script: string, keys: string[], args: string[]): Promise<unknown>;
   zrange(
     key: string,
     min: number,
@@ -63,6 +72,15 @@ export type RedisSortedSetClient = {
     options: { rev: true },
   ): Promise<string[]>;
 };
+
+/** Atomically swaps ARGV[1] for ARGV[3] (score ARGV[2]); 1 if it swapped. */
+export const REPLACE_SCRIPT = `
+if redis.call("ZREM", KEYS[1], ARGV[1]) == 1 then
+  redis.call("ZADD", KEYS[1], ARGV[2], ARGV[3])
+  return 1
+end
+return 0
+`;
 
 /** One key per environment, so preview deployments never touch production data. */
 export function redisKey(environment: string): string {
@@ -105,16 +123,18 @@ export function createRedisRepository(
         (await rows()).find(({ request }) => request.id === id)?.request ?? null
       );
     },
-    // Members are whole JSON documents, so an update writes the new member
-    // and removes the old one. Writing first means a failure in between
-    // leaves a duplicate rather than losing the request.
-    async update(request) {
-      const old = (await rows()).find((row) => row.request.id === request.id);
-      if (!old) throw notFound(request.id);
-      const replacement = JSON.stringify(request);
-      if (replacement === old.raw) return;
-      await add(request);
-      await redis.zrem(key, old.raw);
+    // Members are whole JSON documents. The swap runs as one Redis script,
+    // so it removes the exact member that was read and adds its replacement
+    // atomically, or does nothing if another change got there first.
+    async replace(previous, next) {
+      const old = (await rows()).find((row) => row.request.id === previous.id);
+      if (!old || !sameRequest(old.request, previous)) return false;
+      const swapped = await redis.eval(
+        REPLACE_SCRIPT,
+        [key],
+        [old.raw, String(Date.parse(next.createdAt)), JSON.stringify(next)],
+      );
+      return Number(swapped) === 1;
     },
   };
 }

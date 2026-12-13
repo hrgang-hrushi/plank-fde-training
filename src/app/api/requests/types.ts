@@ -11,13 +11,15 @@ export const PatchRequestSchema = z.object({ status: StatusSchema });
 export const PatchResponseSchema = RequestSchema;
 export const ErrorResponseSchema = z.object({
   error: z.string(),
-  issues: z.array(
-    z.object({
-      code: z.string(),
-      message: z.string(),
-      path: z.array(z.union([z.string(), z.number()])),
-    }),
-  ),
+  issues: z
+    .array(
+      z.object({
+        code: z.string(),
+        message: z.string(),
+        path: z.array(z.union([z.string(), z.number()])),
+      }),
+    )
+    .optional(),
 });
 
 export type GetResponse = z.infer<typeof GetResponseSchema>;
