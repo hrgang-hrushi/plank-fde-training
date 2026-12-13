@@ -4,28 +4,34 @@ import {
   createMemoryRepository,
   createRedisRepository,
   redisKey,
-  type RedisListClient,
+  type RedisSortedSetClient,
 } from "./repository";
 
 const REDIS_KEY = redisKey("test");
 import type { WorkRequest } from "./schema";
 
-function fakeRedis(): RedisListClient & { lists: Map<string, string[]> } {
-  const lists = new Map<string, string[]>();
+function fakeRedis(): RedisSortedSetClient & {
+  sets: Map<string, Map<string, number>>;
+} {
+  const sets = new Map<string, Map<string, number>>();
   return {
-    lists,
-    async lpush(key, ...values) {
-      const next = [...values.reverse(), ...(lists.get(key) ?? [])];
-      lists.set(key, next);
-      return next.length;
+    sets,
+    async zadd(key, { score, member }) {
+      const set = new Map(sets.get(key));
+      const isNew = !set.has(member);
+      set.set(member, score);
+      sets.set(key, set);
+      return isNew ? 1 : 0;
     },
-    async lrange(key, start, stop) {
-      const list = lists.get(key) ?? [];
-      return list.slice(start, stop === -1 ? undefined : stop + 1);
+    async zrange(key) {
+      return [...(sets.get(key) ?? new Map<string, number>())]
+        .sort(([a, x], [b, y]) => y - x || b.localeCompare(a))
+        .map(([member]) => member);
     },
   };
 }
 
+let clock = 0;
 const request = (title: string): WorkRequest => ({
   id: title,
   title,
@@ -33,7 +39,7 @@ const request = (title: string): WorkRequest => ({
   team: "support",
   priority: "medium",
   status: "open",
-  createdAt: "2026-12-13T00:00:00.000Z",
+  createdAt: new Date(Date.UTC(2026, 11, 13, 0, 0, ++clock)).toISOString(),
 });
 
 describe("createRedisRepository", () => {
@@ -48,12 +54,40 @@ describe("createRedisRepository", () => {
       "Second",
       "First",
     ]);
-    expect(redis.lists.get(REDIS_KEY)).toHaveLength(2);
+    expect(redis.sets.get(REDIS_KEY)?.size).toBe(2);
+  });
+
+  test("stores a request once when the same write is repeated", async () => {
+    const redis = fakeRedis();
+    const repository = createRedisRepository(redis, REDIS_KEY);
+    const once = request("Retried");
+
+    await repository.add(once);
+    await repository.add(once);
+
+    expect(await repository.all()).toHaveLength(1);
+  });
+
+  test("orders by creation time, not by write order", async () => {
+    const repository = createRedisRepository(fakeRedis(), REDIS_KEY);
+    const older = request("Older");
+    const newer = request("Newer");
+
+    await repository.add(newer);
+    await repository.add(older);
+
+    expect((await repository.all()).map((r) => r.title)).toEqual([
+      "Newer",
+      "Older",
+    ]);
   });
 
   test("rejects a stored record that does not match the schema", async () => {
     const redis = fakeRedis();
-    await redis.lpush(REDIS_KEY, JSON.stringify({ title: "broken" }));
+    await redis.zadd(REDIS_KEY, {
+      score: 1,
+      member: JSON.stringify({ title: "broken" }),
+    });
 
     await expect(
       createRedisRepository(redis, REDIS_KEY).all(),
@@ -83,7 +117,7 @@ describe("chooseRepository", () => {
 
     await repository.add(request("Preview only"));
 
-    expect([...redis.lists.keys()]).toEqual(["workbot:preview:requests"]);
+    expect([...redis.sets.keys()]).toEqual(["workbot:preview:requests"]);
   });
 
   test("falls back to memory off Vercel", () => {

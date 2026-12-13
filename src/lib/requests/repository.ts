@@ -30,27 +30,42 @@ export function createMemoryRepository(): RequestRepository & {
 }
 
 /** The subset of the Upstash Redis client this repository uses. */
-export type RedisListClient = {
-  lpush(key: string, ...values: string[]): Promise<number>;
-  lrange(key: string, start: number, stop: number): Promise<string[]>;
+export type RedisSortedSetClient = {
+  zadd(
+    key: string,
+    scoreMember: { score: number; member: string },
+  ): Promise<number | null>;
+  zrange(
+    key: string,
+    min: number,
+    max: number,
+    options: { rev: true },
+  ): Promise<string[]>;
 };
 
-/** One list per environment, so preview deployments never touch production data. */
+/** One key per environment, so preview deployments never touch production data. */
 export function redisKey(environment: string): string {
   return `workbot:${environment}:requests`;
 }
 
-/** Keeps requests in one Redis list, newest at the head. */
+/**
+ * Keeps requests in one Redis sorted set, scored by creation time. Writing the
+ * same request twice (e.g. a retried command) stores it once, and reads come
+ * back newest first whatever order the writes arrived in.
+ */
 export function createRedisRepository(
-  redis: RedisListClient,
+  redis: RedisSortedSetClient,
   key: string,
 ): RequestRepository {
   return {
     async add(request) {
-      await redis.lpush(key, JSON.stringify(request));
+      await redis.zadd(key, {
+        score: Date.parse(request.createdAt),
+        member: JSON.stringify(request),
+      });
     },
     async all() {
-      const rows = await redis.lrange(key, 0, -1);
+      const rows = await redis.zrange(key, 0, -1, { rev: true });
       return rows.map((row) => toStoredRequest(JSON.parse(row)));
     },
   };
@@ -71,7 +86,7 @@ export function chooseRepository(
   makeRedisClient: (credentials: {
     url: string;
     token: string;
-  }) => RedisListClient,
+  }) => RedisSortedSetClient,
   memory: RequestRepository,
 ): RequestRepository {
   if (options.redis) {
