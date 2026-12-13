@@ -22,4 +22,5 @@ WorkBot is the product built across the 40-day Plank AI FDE course: a Next.js we
 
 - Skills: `/component <Name>`, `/api-route <name> [METHODS]`, `/pre-deploy`, and `/pr-review [pr-number]`.
 - Reviewer subagents, run in parallel by `/pr-review`: `bug-hunter`, `performance-reviewer`, `security-reviewer` (read-only).
+- MCP servers in `.mcp.json`: Linear (tickets), GitHub (pull requests), Figma (designs). The backlog is mirrored in `docs/backlog.md`; read a ticket there by its id (e.g. WB-5).
 - Hook: after every Edit or Write, Prettier formats the edited file (`.claude/settings.json`).
