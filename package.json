@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "eslint . --max-warnings 0 && prettier --check . && pnpm typecheck && pnpm test && next build",
+    "check": "eslint . --max-warnings 0 && prettier --check . && pnpm typecheck && pnpm test && next build && pnpm --filter workbot-site check",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"
   },
