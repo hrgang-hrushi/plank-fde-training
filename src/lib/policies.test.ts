@@ -63,6 +63,7 @@ describe("parsePolicy", () => {
     ["an unknown team", VALID.replace("team: finance", "team: marketing")],
     ["a malformed date", VALID.replace("2026-11-02", "2 Nov 2026")],
     ["an impossible date", VALID.replace("2026-11-02", "'2026-02-30'")],
+    ["an impossible unquoted date", VALID.replace("2026-11-02", "2026-02-30")],
     ["an empty summary", VALID.replace(/summary: .*/, 'summary: ""')],
   ])("throws, naming the file, on %s", (_label, raw) => {
     expect(() => parsePolicy("expenses", raw)).toThrow(/expenses/);

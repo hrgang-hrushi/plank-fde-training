@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
+import YAML from "yaml";
 import { z } from "zod";
 import { TEAMS } from "@/lib/requests/schema";
 
@@ -10,16 +11,23 @@ export const POLICIES_DIR = path.join(process.cwd(), "content", "policies");
 const MARKDOWN_EXTENSION = ".md";
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** YAML turns an unquoted 2026-11-02 into a Date; keep it as YYYY-MM-DD. */
-function toIsoDate(value: unknown): unknown {
-  return value instanceof Date ? value.toISOString().slice(0, 10) : value;
-}
+/**
+ * Front matter is parsed with YAML's core schema, which has no timestamp
+ * type: `updated: 2026-11-02` stays the string the author wrote. (The default
+ * YAML 1.1 parser turns it into a Date and rolls 2026-02-30 over to March.)
+ */
+const MATTER_OPTIONS = {
+  engines: {
+    yaml: (source: string) =>
+      (YAML.parse(source, { schema: "core" }) ?? {}) as object,
+  },
+};
 
 export const PolicyFrontMatterSchema = z.object({
   title: z.string().trim().min(1),
   summary: z.string().trim().min(1),
   team: z.enum(TEAMS),
-  updated: z.preprocess(toIsoDate, z.iso.date()),
+  updated: z.iso.date(),
 });
 
 export type PolicyFrontMatter = z.infer<typeof PolicyFrontMatterSchema>;
@@ -35,7 +43,7 @@ export function parsePolicy(slug: string, raw: string): Policy {
     );
   }
 
-  const { data, content } = matter(raw);
+  const { data, content } = matter(raw, MATTER_OPTIONS);
   const result = PolicyFrontMatterSchema.safeParse(data);
   if (!result.success) {
     throw new Error(

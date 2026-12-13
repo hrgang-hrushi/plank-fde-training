@@ -8,7 +8,7 @@ updated: 2026-10-05
 ## Approval limits
 
 - Up to $1,000: your manager.
-- $1,000 to $10,000: your department head.
+- Over $1,000, up to $10,000: your department head.
 - Over $10,000: the Finance director.
 
 ## Quotes
