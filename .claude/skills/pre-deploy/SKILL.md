@@ -1,6 +1,6 @@
 ---
 name: pre-deploy
-description: Run the pre-deploy checks (types, tests, console.log, env vars) and report pass or fail.
+description: Run the quick pre-deploy checks (types, tests, console.log, env vars) and report pass or fail. Lint, formatting and the build are covered by pnpm check, which CI runs on every pull request.
 disable-model-invocation: true
 allowed-tools: Bash(pnpm typecheck:*), Bash(pnpm test:*), Bash(grep:*), Bash(node:*)
 ---
@@ -23,4 +23,4 @@ allowed-tools: Bash(pnpm typecheck:*), Bash(pnpm test:*), Bash(grep:*), Bash(nod
 
 ## Your task
 
-Using only the output above, reply with a Markdown table with columns Check, Result (PASS or FAIL) and Detail (one short line), one row each for: Type check, Tests, console.log, Environment variables. A check fails on any error, failing test, any `console.log` match, or any missing variable. Then one line: `Verdict: READY TO DEPLOY` if all pass, otherwise `Verdict: NOT READY` followed by what to fix. Nothing else. Do not run any tools.
+Using only the output above, reply with a Markdown table with columns Check, Result (PASS or FAIL) and Detail (one short line), one row each for: Type check, Tests, console.log, Environment variables. A check fails on any error, failing test, any `console.log` match, or any missing variable. Then one line: `Verdict: PRE-DEPLOY CHECKS PASS (lint, format and build: pnpm check / CI)` if all pass, otherwise `Verdict: NOT READY` followed by what to fix. Nothing else. Do not run any tools.
