@@ -15,7 +15,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col antialiased">
+      {/* Browser extensions such as Grammarly add attributes to <body> before
+          React hydrates. This silences that mismatch for <body>'s own
+          attributes only; children are still checked. */}
+      <body
+        className="flex min-h-screen flex-col antialiased"
+        suppressHydrationWarning
+      >
         <div className="flex-1">{children}</div>
         <Footer />
       </body>
