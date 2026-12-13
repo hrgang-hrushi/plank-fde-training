@@ -35,19 +35,55 @@ export type RedisListClient = {
   lrange(key: string, start: number, stop: number): Promise<string[]>;
 };
 
-export const REDIS_KEY = "workbot:requests";
+/** One list per environment, so preview deployments never touch production data. */
+export function redisKey(environment: string): string {
+  return `workbot:${environment}:requests`;
+}
 
 /** Keeps requests in one Redis list, newest at the head. */
 export function createRedisRepository(
   redis: RedisListClient,
+  key: string,
 ): RequestRepository {
   return {
     async add(request) {
-      await redis.lpush(REDIS_KEY, JSON.stringify(request));
+      await redis.lpush(key, JSON.stringify(request));
     },
     async all() {
-      const rows = await redis.lrange(REDIS_KEY, 0, -1);
+      const rows = await redis.lrange(key, 0, -1);
       return rows.map((row) => toStoredRequest(JSON.parse(row)));
     },
   };
+}
+
+export type RepositoryOptions = {
+  redis: { url: string; token: string } | null;
+  environment: string;
+  isVercel: boolean;
+};
+
+/**
+ * Redis when configured. Process memory only off Vercel: on Vercel each
+ * function has its own memory, so a missing Redis config is an error.
+ */
+export function chooseRepository(
+  options: RepositoryOptions,
+  makeRedisClient: (credentials: {
+    url: string;
+    token: string;
+  }) => RedisListClient,
+  memory: RequestRepository,
+): RequestRepository {
+  if (options.redis) {
+    return createRedisRepository(
+      makeRedisClient(options.redis),
+      redisKey(options.environment),
+    );
+  }
+  if (options.isVercel) {
+    throw new Error(
+      "Redis is not configured: set KV_REST_API_URL and KV_REST_API_TOKEN for this Vercel environment.",
+    );
+  }
+  return memory;
 }

@@ -7,6 +7,7 @@ const redisToken =
 
 export const config = {
   environment: process.env.VERCEL_ENV || "development",
+  isVercel: Boolean(process.env.VERCEL),
   commit: (process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 7),
   // Upstash Redis, added through the Vercel Marketplace. Without it, requests
   // are kept in memory, which is fine locally but not shared between functions.

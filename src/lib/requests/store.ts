@@ -2,25 +2,30 @@ import { Redis } from "@upstash/redis";
 import type { z } from "zod";
 import { config } from "@/lib/config";
 import {
+  chooseRepository,
   createMemoryRepository,
-  createRedisRepository,
   type RequestRepository,
 } from "./repository";
 import { RequestInputSchema, type WorkRequest } from "./schema";
 
-// Redis when it is configured (on Vercel), otherwise process memory, shared
-// through globalThis so it survives hot reloads in development.
-const memory = createMemoryRepository();
+// Both live on globalThis so they survive hot reloads and module reloads.
 const globalStore = globalThis as typeof globalThis & {
+  __workbotMemory?: ReturnType<typeof createMemoryRepository>;
   __workbotRepository?: RequestRepository;
 };
 
+function memory() {
+  globalStore.__workbotMemory ??= createMemoryRepository();
+  return globalStore.__workbotMemory;
+}
+
 function repository(): RequestRepository {
-  globalStore.__workbotRepository ??= config.redis
-    ? createRedisRepository(
-        new Redis({ ...config.redis, automaticDeserialization: false }),
-      )
-    : memory;
+  globalStore.__workbotRepository ??= chooseRepository(
+    config,
+    (credentials) =>
+      new Redis({ ...credentials, automaticDeserialization: false }),
+    memory(),
+  );
   return globalStore.__workbotRepository;
 }
 
@@ -50,5 +55,5 @@ export async function listRequests(): Promise<WorkRequest[]> {
 
 /** Empties the in-memory store. For tests only. */
 export function resetRequests(): void {
-  memory.clear();
+  memory().clear();
 }
