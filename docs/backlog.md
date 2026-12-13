@@ -66,30 +66,37 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 - The settings page moves from `/settings` to `/admin/settings`, inside the admin layout.
 - `/settings` redirects permanently to `/admin/settings`, and every link in the app points to the new path.
 
-## Day 4
+## Day 4 (WB-12 to WB-15 done)
 
-### WB-12 Request detail page · S · Figma: _Requests / Detail_
+### WB-12 Request detail page · S · Done · Figma: _Requests / Detail_
 
 - `/requests/[id]` shows every field of one request, with Badges for priority and status.
 - An unknown id renders the 404 page.
 - Titles on the list and overview link to the detail page.
 
-### WB-13 Change a request's status · M · Figma: _Requests / Detail_
+### WB-13 Change a request's status · M · Done · Figma: _Requests / Detail_
 
 - The detail page has one button for each status the request can move to (`open`, `in_progress`, `done`, `cancelled`); each saves through a Server Action that calls `refresh()`. Moves the rule forbids are not offered.
 - `PATCH /api/requests/[id]` accepts `{ status }`: `200` with the updated request, `400` for an invalid status, `404` for an unknown id.
 - A request that is `done` or `cancelled` cannot move back to `open` (`409`).
 
-### WB-14 Filter the list by team and status · S
+### WB-14 Filter the list by team and status · S · Done
 
 - `/requests` has team and status filters that set `?team=` and `?status=` query parameters.
 - The table shows only matching requests; an unknown value is ignored.
 - `GET /api/requests` accepts the same parameters.
 
-### WB-15 Search requests · S
+### WB-15 Company policies as Markdown · S · Done
+
+- Policies live as Markdown in `content/policies/`, with front matter validated by `src/lib/policies.ts`.
+- `/policies` lists them; `/policies/[slug]` renders one; an unknown slug is a 404.
+- `content/policies/CLAUDE.md` says how to add one. (Day 4 replaced this ticket's original scope, search, which moved to WB-21.)
+
+### WB-21 Search requests · S
 
 - `/requests` has a search box that sets `?q=`; the list shows requests whose title or details contain it, case-insensitively.
 - An empty search shows every request.
+- Search works together with the team and status filters (WB-14).
 
 ### WB-16 Assign a request to a person · M · Figma: _Requests / Detail_
 
