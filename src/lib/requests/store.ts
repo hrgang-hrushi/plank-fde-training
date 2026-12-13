@@ -6,7 +6,13 @@ import {
   createMemoryRepository,
   type RequestRepository,
 } from "./repository";
-import { RequestInputSchema, type WorkRequest } from "./schema";
+import {
+  RequestInputSchema,
+  StatusSchema,
+  type Status,
+  type WorkRequest,
+} from "./schema";
+import { canTransition } from "./transitions";
 
 // Both live on globalThis so they survive hot reloads and module reloads.
 const globalStore = globalThis as typeof globalThis & {
@@ -46,6 +52,43 @@ export async function createRequest(
   });
   await repository().add(request);
   return { ok: true, request };
+}
+
+export type UpdateStatusResult =
+  | { ok: true; request: WorkRequest }
+  | { ok: false; reason: "invalid_status" | "not_found" | "conflict" }
+  | { ok: false; reason: "invalid_transition"; from: Status; to: Status };
+
+const MAX_UPDATE_ATTEMPTS = 3;
+
+/** Moves a request to a new status, if the transition rule allows it. */
+export async function updateRequestStatus(
+  id: string,
+  status: unknown,
+): Promise<UpdateStatusResult> {
+  const parsed = StatusSchema.safeParse(status);
+  if (!parsed.success) return { ok: false, reason: "invalid_status" };
+  const to = parsed.data;
+
+  // Compare-and-swap with a few retries: if another change lands between the
+  // read and the write, re-read and check the transition rule again.
+  for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt++) {
+    const current = await repository().get(id);
+    if (!current) return { ok: false, reason: "not_found" };
+    if (!canTransition(current.status, to)) {
+      return {
+        ok: false,
+        reason: "invalid_transition",
+        from: current.status,
+        to,
+      };
+    }
+    const request: WorkRequest = Object.freeze({ ...current, status: to });
+    if (await repository().replace(current, request)) {
+      return { ok: true, request };
+    }
+  }
+  return { ok: false, reason: "conflict" };
 }
 
 /** Every request, newest first. */

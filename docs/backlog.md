@@ -76,7 +76,7 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 
 ### WB-13 Change a request's status · M · Figma: _Requests / Detail_
 
-- The detail page has a status select (`open`, `in_progress`, `done`, `cancelled`) that saves through a Server Action.
+- The detail page has one button for each status the request can move to (`open`, `in_progress`, `done`, `cancelled`); each saves through a Server Action that calls `refresh()`. Moves the rule forbids are not offered.
 - `PATCH /api/requests/[id]` accepts `{ status }`: `200` with the updated request, `400` for an invalid status, `404` for an unknown id.
 - A request that is `done` or `cancelled` cannot move back to `open` (`409`).
 

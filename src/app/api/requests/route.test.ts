@@ -93,7 +93,7 @@ describe("POST /api/requests", () => {
 
     expect(response.status).toBe(400);
     const body = ErrorResponseSchema.parse(await response.json());
-    expect(body.issues.length).toBeGreaterThan(0);
+    expect(body.issues?.length).toBeGreaterThan(0);
   });
 
   test("returns 400 for a body that is not JSON", async () => {
