@@ -22,11 +22,25 @@ updated: 2026-11-02
 Submit receipts within **30 days**.
 `;
 
+// Every published policy. A published policy has a URL people link to, so
+// losing one must fail here. Add a new policy's slug when you add its file.
+const PUBLISHED = [
+  "data-handling",
+  "equipment",
+  "expenses",
+  "parental-leave",
+  "purchasing",
+  "remote-work",
+  "security",
+  "time-off",
+  "travel",
+];
+
 describe("the policy files in content/policies", () => {
-  test("are all valid, and there are 8 of them", async () => {
+  test("are all valid, and are exactly the published ones", async () => {
     const policies = await loadPolicies();
 
-    expect(policies).toHaveLength(8);
+    expect(policies.map((policy) => policy.slug).sort()).toEqual(PUBLISHED);
     for (const policy of policies) {
       expect(TEAMS).toContain(policy.team);
       expect(policy.body.trim()).not.toBe("");
@@ -85,13 +99,17 @@ describe("loadPolicies", () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  test("loads only .md files, sorted by title", async () => {
+  test("loads only .md policy files, skipping CLAUDE.md, sorted by title", async () => {
     await writeFile(
       path.join(dir, "travel.md"),
       VALID.replace(/Expenses/g, "Travel"),
     );
     await writeFile(path.join(dir, "expenses.md"), VALID);
     await writeFile(path.join(dir, "notes.txt"), "not a policy");
+    await writeFile(
+      path.join(dir, "CLAUDE.md"),
+      "# Instructions, not a policy",
+    );
 
     const policies = await loadPolicies(dir);
 
@@ -115,7 +133,7 @@ describe("listPolicies and getPolicy", () => {
     const policies = await listPolicies();
     const first = policies[0];
 
-    expect(policies).toHaveLength(8);
+    expect(policies).toEqual(await loadPolicies());
     expect(await getPolicy(first.slug)).toEqual(first);
   });
 

@@ -9,6 +9,8 @@ import { TEAMS } from "@/lib/requests/schema";
 export const POLICIES_DIR = path.join(process.cwd(), "content", "policies");
 
 const MARKDOWN_EXTENSION = ".md";
+/** Folder instructions for Claude Code, not a policy. */
+const INSTRUCTIONS_FILE = "CLAUDE.md";
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
@@ -61,8 +63,8 @@ export async function loadPolicies(
   // `dir` is a variable, so tell Turbopack not to trace the whole project;
   // next.config.ts includes content/policies in the trace explicitly.
   const dirPath = path.resolve(/*turbopackIgnore: true*/ dir);
-  const fileNames = (await readdir(dirPath)).filter((name) =>
-    name.endsWith(MARKDOWN_EXTENSION),
+  const fileNames = (await readdir(dirPath)).filter(
+    (name) => name.endsWith(MARKDOWN_EXTENSION) && name !== INSTRUCTIONS_FILE,
   );
 
   const policies = await Promise.all(
