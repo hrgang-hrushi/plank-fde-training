@@ -29,7 +29,7 @@ export default function AdminOverviewPage() {
 async function Overview() {
   // Counts change whenever a request is filed, so read the store per request.
   await io();
-  const { counts, latest } = summarizeRequests(listRequests());
+  const { counts, latest } = summarizeRequests(await listRequests());
 
   return (
     <>
