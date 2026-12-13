@@ -6,12 +6,14 @@ export function SiteHeader() {
       <Link href="/" className="text-lg font-semibold">
         WorkBot
       </Link>
-      <Link
-        href="/settings"
-        className="text-sm underline-offset-4 hover:underline"
-      >
-        Settings
-      </Link>
+      <nav className="flex items-center gap-4 text-sm">
+        <Link href="/requests" className="underline-offset-4 hover:underline">
+          Requests
+        </Link>
+        <Link href="/settings" className="underline-offset-4 hover:underline">
+          Settings
+        </Link>
+      </nav>
     </header>
   );
 }
