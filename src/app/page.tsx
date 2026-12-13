@@ -3,7 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col gap-8 p-6">
+    <div className="mx-auto flex max-w-2xl flex-col gap-8 p-6">
       <header className="flex items-center justify-between border-b pb-4">
         <span className="text-lg font-semibold">WorkBot</span>
         <Link
