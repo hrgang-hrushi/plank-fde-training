@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { createRequest, listRequests, resetRequests } from "./store";
+import {
+  createRequest,
+  getRequest,
+  listRequests,
+  resetRequests,
+} from "./store";
 
 const valid = { title: "Order laptops", team: "operations" };
 
@@ -87,5 +92,20 @@ describe("listRequests", () => {
       (request as { status: string }).status = "done";
     }).toThrow(TypeError);
     expect((await listRequests())[0].status).toBe("open");
+  });
+});
+
+describe("getRequest", () => {
+  test("returns the stored request for its id", async () => {
+    const created = await createRequest(valid);
+    if (!created.ok) throw new Error("setup failed");
+
+    expect(await getRequest(created.request.id)).toEqual(created.request);
+  });
+
+  test("returns null for an unknown id", async () => {
+    await createRequest(valid);
+
+    expect(await getRequest("no-such-id")).toBeNull();
   });
 });

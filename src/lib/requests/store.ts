@@ -53,6 +53,11 @@ export async function listRequests(): Promise<WorkRequest[]> {
   return repository().all();
 }
 
+/** One request by id, or null when no request has that id. */
+export async function getRequest(id: string): Promise<WorkRequest | null> {
+  return repository().get(id);
+}
+
 /** Empties the in-memory store. For tests only. */
 export function resetRequests(): void {
   memory().clear();

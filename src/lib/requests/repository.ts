@@ -4,6 +4,15 @@ import { RequestSchema, type WorkRequest } from "./schema";
 export interface RequestRepository {
   add(request: WorkRequest): Promise<void>;
   all(): Promise<WorkRequest[]>;
+  /** The request with this id, or null when there is none. */
+  get(id: string): Promise<WorkRequest | null>;
+}
+
+function findById(
+  requests: readonly WorkRequest[],
+  id: string,
+): WorkRequest | null {
+  return requests.find((request) => request.id === id) ?? null;
 }
 
 /** Validates a stored record and freezes it, so callers cannot change it in place. */
@@ -22,6 +31,9 @@ export function createMemoryRepository(): RequestRepository & {
     },
     async all() {
       return [...requests];
+    },
+    async get(id) {
+      return findById(requests, id);
     },
     clear() {
       requests = [];
@@ -64,11 +76,18 @@ export function createRedisRepository(
         member: JSON.stringify(request),
       });
     },
-    async all() {
-      const rows = await redis.zrange(key, 0, -1, { rev: true });
-      return rows.map((row) => toStoredRequest(JSON.parse(row)));
+    all,
+    // Members are whole JSON records, so there is no id index to look up:
+    // scan the set. Fine at this scale; add an id → record hash if it grows.
+    async get(id) {
+      return findById(await all(), id);
     },
   };
+
+  async function all(): Promise<WorkRequest[]> {
+    const rows = await redis.zrange(key, 0, -1, { rev: true });
+    return rows.map((row) => toStoredRequest(JSON.parse(row)));
+  }
 }
 
 export type RepositoryOptions = {

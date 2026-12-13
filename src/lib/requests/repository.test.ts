@@ -104,6 +104,37 @@ describe("createRedisRepository", () => {
   });
 });
 
+describe("get", () => {
+  const implementations = [
+    ["memory", () => createMemoryRepository()],
+    ["redis", () => createRedisRepository(fakeRedis(), REDIS_KEY)],
+  ] as const;
+
+  test.each(implementations)(
+    "%s returns the request with that id, frozen",
+    async (_, make) => {
+      const repository = make();
+      await repository.add(request("Wanted"));
+      await repository.add(request("Other"));
+
+      const found = await repository.get("Wanted");
+
+      expect(found?.title).toBe("Wanted");
+      expect(Object.isFrozen(found)).toBe(true);
+    },
+  );
+
+  test.each(implementations)(
+    "%s returns null for an unknown id",
+    async (_, make) => {
+      const repository = make();
+      await repository.add(request("Known"));
+
+      expect(await repository.get("missing")).toBeNull();
+    },
+  );
+});
+
 describe("chooseRepository", () => {
   const credentials = { url: "https://redis.example", token: "t" };
 
