@@ -8,6 +8,8 @@ WorkBot is the product built across the 40-day Plank AI FDE course: a Next.js we
 - `pnpm test` runs the Vitest suite once; tests sit beside the file they test as `*.test.ts(x)`.
 - `pnpm typecheck` runs `next typegen` + `tsc --noEmit`.
 - `pnpm check` runs ESLint (no warnings), Prettier, `pnpm typecheck`, `pnpm test`, then `next build`. CI runs the same command. Run it before every PR.
+- `pnpm chat` runs WorkBot in the terminal (`cli/chat.ts`), streaming replies from Anthropic or OpenAI. Flags: `--provider`, `--model`, `--effort`, `--temperature`, `--max-tokens`; in the chat, `/help` lists the commands. Model calls go through `src/lib/providers.ts`; the prompt is `src/lib/system-prompt.ts`.
+- `pnpm test:live` calls the real APIs on the small models (`src/**/*.live.test.ts`, keys from `.env.local`, under $0.01 a run). Run it after changing the system prompt or a provider; `pnpm test` never touches the network.
 - `pnpm --filter workbot-site dev` runs the public marketing site (`site/`, a separate Next.js app) on port 3001; see `site/AGENTS.md`.
 - `pnpm dlx shadcn@latest add <component>` adds a UI component into `src/components/ui/`.
 

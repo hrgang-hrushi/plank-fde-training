@@ -126,3 +126,13 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 
 - The admin overview shows a bar chart of open requests per team.
 - Teams with no open requests show as zero.
+
+## Day 6
+
+### WB-22 Conversation core: streaming CLI chatbot · M
+
+- `pnpm chat` holds a streaming conversation; `--provider`, `--model`, `--effort`, `--temperature` and `--max-tokens` set the call.
+- `/model openai gpt-5.4-mini` continues the same conversation on the other provider; `/system`, `/help` and `/exit` work.
+- `/cost` reports tokens and dollars, pricing each turn by the model that answered, and names any unpriced model.
+- The system prompt (under 200 words) declines unsourced limits and colleagues' personal details, and names a team to ask.
+- `pnpm test` stays offline; `pnpm test:live` passes on the small model for under $0.01.
