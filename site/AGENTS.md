@@ -9,6 +9,7 @@ The public marketing page for WorkBot: one static landing page that says what Wo
 - No environment variables (`process.env`), no secrets, no analytics, no links to the internal app's URL.
 - Nothing imported from the root `src/`. The `@/*` alias here points to `site/src/`.
 - Server Components only; no `"use client"`.
+- `src/proxy.ts` is a no-op on purpose: without it, Next.js builds the app's root `src/proxy.ts` into the site and fails. Leave it in place.
 
 ## Commands
 

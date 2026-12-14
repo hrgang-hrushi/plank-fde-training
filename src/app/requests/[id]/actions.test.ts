@@ -4,10 +4,13 @@ import { changeStatus } from "./actions";
 
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ refresh }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/analytics", () => ({ track }));
 
 beforeEach(async () => {
   await resetRequests();
   refresh.mockClear();
+  track.mockClear();
 });
 
 async function createdId(): Promise<string> {
@@ -27,6 +30,29 @@ describe("changeStatus", () => {
 
     expect((await getRequest(id))?.status).toBe("in_progress");
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  test("tracks the change with the request id, team and both statuses", async () => {
+    const id = await createdId();
+
+    await changeStatus(id, "in_progress");
+
+    expect(track).toHaveBeenCalledExactlyOnceWith("request_status_changed", {
+      requestId: id,
+      team: "people",
+      from: "open",
+      to: "in_progress",
+    });
+  });
+
+  test("does not track a submit that leaves the status as it was", async () => {
+    const id = await createdId();
+    await changeStatus(id, "in_progress");
+    track.mockClear();
+
+    await changeStatus(id, "in_progress");
+
+    expect(track).not.toHaveBeenCalled();
   });
 
   test("leaves a done request done when asked to reopen it", async () => {
