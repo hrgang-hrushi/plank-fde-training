@@ -9,8 +9,10 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     // Tests always use an in-memory database, never a configured Postgres.
     env: { VERCEL: "", DATABASE_URL: "memory://" },
-    // The first query in each file starts PGlite (WebAssembly) and runs the
-    // schema, which can take several seconds when every file starts at once.
-    testTimeout: 20_000,
+    // The first query in each file (often in a beforeEach) starts PGlite
+    // (WebAssembly) and runs the schema: several seconds when every file
+    // starts at once on a busy machine.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });
