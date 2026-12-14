@@ -1,13 +1,21 @@
 import { describe, expect, test } from "vitest";
-import type { Status, WorkRequest } from "./schema";
-import { LATEST_LIMIT, summarizeRequests } from "./summary";
+import { TEAMS, type Status, type Team, type WorkRequest } from "./schema";
+import {
+  LATEST_LIMIT,
+  openRequestsPerTeam,
+  summarizeRequests,
+} from "./summary";
 
-function request(n: number, status: Status = "open"): WorkRequest {
+function request(
+  n: number,
+  status: Status = "open",
+  team: Team = "support",
+): WorkRequest {
   return {
     id: `r${n}`,
     title: `Request ${n}`,
     details: "",
-    team: "support",
+    team,
     priority: "medium",
     status,
     createdAt: new Date(2026, 0, n).toISOString(),
@@ -43,5 +51,30 @@ describe("summarizeRequests", () => {
 
     expect(Object.values(summary.counts)).toEqual([0, 0, 0, 0]);
     expect(summary.latest).toEqual([]);
+  });
+});
+
+describe("openRequestsPerTeam", () => {
+  test("counts only open requests, one entry per team in schema order", () => {
+    const requests = [
+      request(1, "open", "finance"),
+      request(2, "open", "finance"),
+      request(3, "open", "support"),
+      request(4, "in_progress", "support"),
+      request(5, "done", "people"),
+    ];
+
+    expect(openRequestsPerTeam(requests)).toEqual(
+      TEAMS.map((team) => ({
+        team,
+        count: team === "finance" ? 2 : team === "support" ? 1 : 0,
+      })),
+    );
+  });
+
+  test("shows every team as zero when nothing is open", () => {
+    expect(openRequestsPerTeam([request(1, "cancelled")])).toEqual(
+      TEAMS.map((team) => ({ team, count: 0 })),
+    );
   });
 });

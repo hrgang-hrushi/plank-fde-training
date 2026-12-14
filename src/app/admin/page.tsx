@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PriorityBadge, formatLabel } from "@/components/request-badges";
+import { TeamBarChart } from "@/components/team-bar-chart";
 import {
   Card,
   CardContent,
@@ -11,7 +12,11 @@ import {
 } from "@/components/ui/card";
 import { STATUSES } from "@/lib/requests/schema";
 import { listRequests } from "@/lib/requests/store";
-import { LATEST_LIMIT, summarizeRequests } from "@/lib/requests/summary";
+import {
+  LATEST_LIMIT,
+  openRequestsPerTeam,
+  summarizeRequests,
+} from "@/lib/requests/summary";
 
 export default function AdminOverviewPage() {
   return (
@@ -29,7 +34,9 @@ export default function AdminOverviewPage() {
 async function Overview() {
   // Counts change whenever a request is filed, so read the store per request.
   await io();
-  const { counts, latest } = summarizeRequests(await listRequests());
+  const requests = await listRequests();
+  const { counts, latest } = summarizeRequests(requests);
+  const perTeam = openRequestsPerTeam(requests);
 
   return (
     <>
@@ -45,6 +52,18 @@ async function Overview() {
           </Card>
         ))}
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Open requests per team</CardTitle>
+          <CardDescription>
+            Requests still waiting to be picked up.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TeamBarChart data={perTeam} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
