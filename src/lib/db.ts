@@ -53,12 +53,6 @@ async function openPostgres(
     prepare: false,
     // "relation already exists, skipping" from the idempotent schema.
     onnotice: () => {},
-    connection: readOnly
-      ? {
-          default_transaction_read_only: true,
-          statement_timeout: READ_ONLY_STATEMENT_TIMEOUT_MS,
-        }
-      : {},
   });
   if (!readOnly) {
     // Concurrent starts (several serverless functions on a fresh database)
@@ -76,27 +70,35 @@ async function openPostgres(
         text: string,
         params: readonly unknown[] = [],
       ) {
-        // A connection of its own, so nothing this statement leaves on the
-        // session (a SET, an advisory lock) reaches anyone else.
+        // A connection of its own for the whole exchange. Everything runs
+        // inside one transaction, so it also holds on a transaction-mode
+        // pooler (such as Neon's), which may switch backends between them.
         const connection = await sql.reserve();
         try {
           await connection.unsafe("begin read only");
+          await connection.unsafe(
+            `set local statement_timeout = ${READ_ONLY_STATEMENT_TIMEOUT_MS}`,
+          );
+          await connection.unsafe("savepoint query");
           try {
             // A cursor fetches only the first `limit` rows from the server,
             // and its extended protocol allows a single statement.
             const cursor = connection
               .unsafe(text, params as never[])
               .cursor(limit);
-            for await (const batch of cursor)
+            for await (const batch of cursor) {
               return [...batch] as unknown as T[];
+            }
             return [];
           } finally {
-            await connection.unsafe("rollback");
+            // Undo what the statement left behind while this backend is
+            // still ours: rolling back reverts any SET, and advisory locks,
+            // which outlive a rollback, are released explicitly.
+            await connection.unsafe("rollback to savepoint query");
+            await connection.unsafe("select pg_advisory_unlock_all()");
           }
         } finally {
-          // Resets settings and releases advisory locks the model may have
-          // taken, which would otherwise outlive the transaction.
-          await connection.unsafe("discard all");
+          await connection.unsafe("rollback");
           connection.release();
         }
       },
