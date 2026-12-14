@@ -4,8 +4,10 @@ import {
   getRequest,
   listRequests,
   resetRequests,
+  updateRequestAssignee,
   updateRequestStatus,
 } from "./store";
+import { ASSIGNEE_MAX } from "./schema";
 
 const valid = { title: "Order laptops", team: "operations" };
 
@@ -71,6 +73,91 @@ async function created() {
   if (!result.ok) throw new Error("setup failed");
   return result.request;
 }
+
+describe("updateRequestAssignee", () => {
+  async function createdId(): Promise<string> {
+    const result = await createRequest(valid);
+    if (!result.ok) throw new Error("setup failed");
+    return result.request.id;
+  }
+
+  test("a new request has no assignee", async () => {
+    const result = await createRequest(valid);
+
+    expect(result.ok && result.request.assignee).toBeNull();
+  });
+
+  test("sets a trimmed assignee and keeps it", async () => {
+    const id = await createdId();
+
+    const result = await updateRequestAssignee(id, "  Ana Diaz ");
+
+    expect(result).toMatchObject({
+      ok: true,
+      request: { assignee: "Ana Diaz" },
+    });
+    expect((await getRequest(id))?.assignee).toBe("Ana Diaz");
+  });
+
+  test("clears the assignee with an empty or blank name", async () => {
+    const id = await createdId();
+    await updateRequestAssignee(id, "Ana Diaz");
+
+    const result = await updateRequestAssignee(id, "   ");
+
+    expect(result).toMatchObject({ ok: true, request: { assignee: null } });
+    expect((await getRequest(id))?.assignee).toBeNull();
+  });
+
+  test("rejects a name longer than the limit and keeps the old one", async () => {
+    const id = await createdId();
+    await updateRequestAssignee(id, "Ana Diaz");
+
+    const result = await updateRequestAssignee(
+      id,
+      "x".repeat(ASSIGNEE_MAX + 1),
+    );
+
+    expect(result).toEqual({ ok: false, reason: "invalid_assignee" });
+    expect((await getRequest(id))?.assignee).toBe("Ana Diaz");
+  });
+
+  test("accepts a name of exactly the limit", async () => {
+    const id = await createdId();
+
+    const result = await updateRequestAssignee(id, "x".repeat(ASSIGNEE_MAX));
+
+    expect(result.ok).toBe(true);
+  });
+
+  test("rejects a value that is not a string", async () => {
+    const id = await createdId();
+
+    expect(await updateRequestAssignee(id, 42)).toEqual({
+      ok: false,
+      reason: "invalid_assignee",
+    });
+  });
+
+  test("reports an unknown or malformed id as not found", async () => {
+    expect(
+      await updateRequestAssignee(crypto.randomUUID(), "Ana Diaz"),
+    ).toEqual({ ok: false, reason: "not_found" });
+    expect(await updateRequestAssignee("nope", "Ana Diaz")).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+  });
+
+  test("leaves the status alone", async () => {
+    const id = await createdId();
+    await updateRequestStatus(id, "in_progress");
+
+    await updateRequestAssignee(id, "Ana Diaz");
+
+    expect((await getRequest(id))?.status).toBe("in_progress");
+  });
+});
 
 describe("updateRequestStatus", () => {
   test("changes the status and stores it", async () => {

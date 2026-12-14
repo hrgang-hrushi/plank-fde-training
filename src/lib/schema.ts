@@ -1,4 +1,9 @@
-import { PRIORITIES, STATUSES, TEAMS } from "@/lib/requests/schema";
+import {
+  ASSIGNEE_MAX,
+  PRIORITIES,
+  STATUSES,
+  TEAMS,
+} from "@/lib/requests/schema";
 
 /** `'a', 'b'` for a check constraint. The values are our own constants. */
 function sqlList(values: readonly string[]): string {
@@ -22,4 +27,7 @@ export const SCHEMA: readonly string[] = [
     seq bigint generated always as identity
   )`,
   `create index if not exists requests_created_at_idx on requests (created_at desc, seq desc)`,
+  // WB-16. Added after the table shipped, so existing databases get it too.
+  `alter table requests add column if not exists assignee text
+    check (assignee is null or char_length(assignee) between 1 and ${ASSIGNEE_MAX})`,
 ];
