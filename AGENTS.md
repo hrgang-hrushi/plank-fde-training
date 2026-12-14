@@ -20,6 +20,12 @@ WorkBot is the product built across the 40-day Plank AI FDE course: a Next.js we
 - Data lives in Postgres. `src/lib/db.ts` exports `query(text, params)`; the schema is idempotent SQL in `src/lib/schema.ts`, run at startup. Set `DATABASE_URL=postgres://localhost/workbot` in `.env.local`; without it, `pnpm dev` uses embedded PGlite in `.data/pg`, and tests use an in-memory database.
 - One small feature per branch and pull request. Keep changes minimal and finish with `pnpm check` passing.
 
+## Issues and pull requests
+
+- Every WB ticket has a GitHub issue titled `WB-<n>: <title>`, labelled `backlog` and `size:S` or `size:M`. Open one with the "Backlog ticket" template when a ticket is added to `docs/backlog.md`; file bugs with the "Bug" template.
+- Work on a branch named after the ticket (e.g. `wb-21`). Open the pull request with `Closes #<issue>` in its body so merging closes the issue.
+- The repository allows squash merges only and deletes merged branches; the squash commit takes the pull request's title and body, so write the title as a conventional commit (`feat(WB-21): search requests`).
+
 ## Folder instructions
 
 Some folders have their own `CLAUDE.md`, which Claude Code loads the first time it reads or edits a file there: `src/app/api/CLAUDE.md` (route shape, status codes) and `content/policies/CLAUDE.md` (policy files).
@@ -30,3 +36,21 @@ Some folders have their own `CLAUDE.md`, which Claude Code loads the first time 
 - Reviewer subagents, run in parallel by `/pr-review`: `bug-hunter`, `performance-reviewer`, `security-reviewer` (read-only).
 - MCP servers in `.mcp.json`: Linear (tickets), GitHub (pull requests), Figma (designs). The backlog is mirrored in `docs/backlog.md`; read a ticket there by its id (e.g. WB-5).
 - Hook: after every Edit or Write, Prettier formats the edited file (`.claude/settings.json`).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
