@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { config } from "@/lib/config";
 import { SCHEMA } from "@/lib/schema";
@@ -65,6 +66,8 @@ async function openPglite(
   { readOnly = false }: OpenOptions,
 ): Promise<Database> {
   const { PGlite } = await import("@electric-sql/pglite");
+  // PGlite creates the data directory but not its parents (e.g. `.data/`).
+  if (dataDir !== MEMORY_URL) await mkdir(dataDir, { recursive: true });
   const db = await PGlite.create(dataDir);
   if (readOnly) {
     await db.exec("set default_transaction_read_only = on");

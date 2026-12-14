@@ -58,6 +58,14 @@ describe("openDatabase", () => {
     expect(rows).toEqual([{ title: "Survives a restart" }]);
   });
 
+  test("creates the data directory, parents included, on first use", async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "workbot-pg-"));
+    const database = await openDatabase(path.join(dir, ".data", "pg"));
+
+    expect(await database.query("select 1 as ok")).toEqual([{ ok: 1 }]);
+    await database.close();
+  });
+
   test("rejects a write when opened read-only", async () => {
     const database = await openDatabase("memory://", { readOnly: true });
 
