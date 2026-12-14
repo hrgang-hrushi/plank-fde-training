@@ -1,5 +1,6 @@
 packages:
   - "site"
 allowBuilds:
+  esbuild: false
   sharp: false
   unrs-resolver: false
