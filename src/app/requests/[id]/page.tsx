@@ -11,10 +11,13 @@ import {
 } from "@/components/request-badges";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { track } from "@/lib/analytics";
+import { ASSIGNEE_MAX, type WorkRequest } from "@/lib/requests/schema";
 import { getRequest } from "@/lib/requests/store";
 import { nextStatuses } from "@/lib/requests/transitions";
-import { changeStatus } from "./actions";
+import { changeAssignee, changeStatus } from "./actions";
 
 export const metadata: Metadata = { title: "Request" };
 
@@ -77,6 +80,12 @@ async function RequestDetail({ id }: { id: string }) {
         <dd>
           <StatusBadge status={request.status} />
         </dd>
+        <dt className="text-muted-foreground">Assignee</dt>
+        <dd>
+          {request.assignee ?? (
+            <span className="text-muted-foreground">Unassigned</span>
+          )}
+        </dd>
         <dt className="text-muted-foreground">ID</dt>
         <dd>
           <code className="text-xs break-all">{request.id}</code>
@@ -105,6 +114,7 @@ async function RequestDetail({ id }: { id: string }) {
           ))}
         </div>
       </section>
+      <AssigneeForm request={request} />
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-muted-foreground">Details</h2>
         {request.details ? (
@@ -114,5 +124,46 @@ async function RequestDetail({ id }: { id: string }) {
         )}
       </section>
     </article>
+  );
+}
+
+function AssigneeForm({ request }: { request: WorkRequest }) {
+  return (
+    <section aria-labelledby="assign" className="flex flex-col gap-3">
+      <h2 id="assign" className="text-sm font-medium text-muted-foreground">
+        Assign
+      </h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <form
+          action={changeAssignee.bind(null, request.id)}
+          className="flex items-center gap-2"
+        >
+          <Label htmlFor="assignee" className="sr-only">
+            Assignee name
+          </Label>
+          <Input
+            // Remount after a save, so the box shows the stored name.
+            key={request.assignee ?? ""}
+            id="assignee"
+            name="assignee"
+            defaultValue={request.assignee ?? ""}
+            maxLength={ASSIGNEE_MAX}
+            placeholder="Name"
+            autoComplete="off"
+            className="w-56"
+          />
+          <Button type="submit" variant="outline">
+            Save
+          </Button>
+        </form>
+        {request.assignee && (
+          <form action={changeAssignee.bind(null, request.id)}>
+            <Button type="submit" variant="ghost">
+              Unassign
+            </Button>
+          </form>
+        )}
+      </div>
+    </section>
   );
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { query } from "@/lib/db";
 import {
+  AssigneeSchema,
   RequestInputSchema,
   RequestSchema,
   STATUSES,
@@ -10,7 +11,7 @@ import {
 } from "./schema";
 import { canTransition } from "./transitions";
 
-const COLUMNS = `id, title, details, team, priority, status, created_at as "createdAt"`;
+const COLUMNS = `id, title, details, team, priority, status, assignee, created_at as "createdAt"`;
 const QUALIFIED_COLUMNS = COLUMNS.split(", ")
   .map((column) => `requests.${column}`)
   .join(", ");
@@ -101,6 +102,29 @@ export async function updateRequestStatus(
   }
   // It changed to an allowed status between the update and this read.
   return { ok: false, reason: "conflict" };
+}
+
+export type UpdateAssigneeResult =
+  | { ok: true; request: WorkRequest }
+  | { ok: false; reason: "invalid_assignee" | "not_found" };
+
+/** Sets or, with an empty name, clears who a request is assigned to. */
+export async function updateRequestAssignee(
+  id: string,
+  assignee: unknown,
+): Promise<UpdateAssigneeResult> {
+  const parsed = AssigneeSchema.safeParse(assignee);
+  if (!parsed.success) return { ok: false, reason: "invalid_assignee" };
+  if (!IdSchema.safeParse(id).success)
+    return { ok: false, reason: "not_found" };
+
+  const [row] = await query(
+    `update requests set assignee = $2 where id = $1 returning ${COLUMNS}`,
+    [id, parsed.data],
+  );
+  return row
+    ? { ok: true, request: toRequest(row) }
+    : { ok: false, reason: "not_found" };
 }
 
 /** Every request, newest first. */

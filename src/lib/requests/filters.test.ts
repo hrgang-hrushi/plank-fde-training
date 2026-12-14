@@ -21,6 +21,7 @@ function request(
     team,
     priority: "medium",
     status,
+    assignee: null,
     createdAt: new Date(2026, 0, 1).toISOString(),
   });
 }

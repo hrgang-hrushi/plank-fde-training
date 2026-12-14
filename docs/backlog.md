@@ -98,7 +98,7 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 - An empty search shows every request.
 - Search works together with the team and status filters (WB-14).
 
-### WB-16 Assign a request to a person · M · Figma: _Requests / Detail_
+### WB-16 Assign a request to a person · M · Done · Figma: _Requests / Detail_
 
 - A request has an optional `assignee` (a name, trimmed, up to 80 chars).
 - The detail page lets you set or clear the assignee; the list shows it in its own column.

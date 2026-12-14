@@ -182,6 +182,7 @@ function RequestsTable({ requests }: { requests: readonly WorkRequest[] }) {
           <TableHead>Team</TableHead>
           <TableHead>Priority</TableHead>
           <TableHead>Status</TableHead>
+          <TableHead>Assignee</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -201,6 +202,11 @@ function RequestsTable({ requests }: { requests: readonly WorkRequest[] }) {
             </TableCell>
             <TableCell>
               <StatusBadge status={request.status} />
+            </TableCell>
+            <TableCell className="whitespace-normal">
+              {request.assignee ?? (
+                <span className="text-muted-foreground">Unassigned</span>
+              )}
             </TableCell>
           </TableRow>
         ))}
