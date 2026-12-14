@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { after } from "next/server";
+import { after, connection } from "next/server";
 import { Suspense } from "react";
 import { config } from "@/lib/config";
 import type { Priority, Status, Team } from "@/lib/requests/schema";
@@ -96,6 +96,10 @@ export async function track<E extends EventName>(
 ): Promise<void> {
   const posthog = config.posthog;
   if (!posthog) return;
+  // Wait for a real request. A prerender, including a prefetch of a page
+  // the visitor may never open, never gets past this line, so it is never
+  // counted as a view.
+  await connection();
   const visitor = (await cookies()).get(VISITOR_COOKIE)?.value ?? ANONYMOUS;
   after(() => sendEvent(posthog, event, visitor, properties));
 }
