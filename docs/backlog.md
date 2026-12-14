@@ -66,7 +66,7 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 - The settings page moves from `/settings` to `/admin/settings`, inside the admin layout.
 - `/settings` redirects permanently to `/admin/settings`, and every link in the app points to the new path.
 
-## Day 4 (WB-12 to WB-15 done)
+## Day 4 (WB-12 to WB-15 and WB-21 done)
 
 ### WB-12 Request detail page · S · Done · Figma: _Requests / Detail_
 
@@ -92,7 +92,7 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 - `/policies` lists them; `/policies/[slug]` renders one; an unknown slug is a 404.
 - `content/policies/CLAUDE.md` says how to add one. (Day 4 replaced this ticket's original scope, search, which moved to WB-21.)
 
-### WB-21 Search requests · S
+### WB-21 Search requests · S · Done
 
 - `/requests` has a search box that sets `?q=`; the list shows requests whose title or details contain it, case-insensitively.
 - An empty search shows every request.
