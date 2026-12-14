@@ -9,8 +9,8 @@ import {
 
 const valid = { title: "Order laptops", team: "operations" };
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
 });
 
 describe("createRequest", () => {

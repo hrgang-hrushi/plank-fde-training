@@ -5,8 +5,8 @@ import { changeStatus } from "./actions";
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ refresh }));
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
   refresh.mockClear();
 });
 
