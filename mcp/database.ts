@@ -16,6 +16,12 @@ if (!url) {
   );
   process.exit(1);
 }
+// Embedded PGlite is for tests and the dev server: one process at a time,
+// and its read-only mode doesn't bound results at the source.
+if (!/^postgres(ql)?:\/\//.test(url)) {
+  console.error("The database MCP server needs a postgres:// URL.");
+  process.exit(1);
+}
 if (!config.databaseReadonlyUrl) {
   console.error(
     "DATABASE_READONLY_URL is not set: using DATABASE_URL, read-only per query only. See mcp/readonly-role.sql.",

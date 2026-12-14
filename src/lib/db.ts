@@ -21,7 +21,10 @@ export type OpenOptions = {
    * the schema.
    */
   readOnly?: boolean;
-  /** Read-only only: fetch at most this many rows (a cursor on Postgres). */
+  /**
+   * Read-only only: return at most this many rows. On Postgres a cursor
+   * fetches no more; PGlite (tests) reads the result, then cuts it.
+   */
   maxRows?: number;
 };
 
@@ -69,18 +72,33 @@ async function openPostgres(
   if (readOnly) {
     const limit = maxRows ?? DEFAULT_READ_ONLY_MAX_ROWS;
     return {
-      // A cursor fetches only the first `limit` rows from the server, and
-      // its extended protocol allows a single statement per query.
       async query<T extends Row>(
         text: string,
         params: readonly unknown[] = [],
       ) {
-        const rows = await sql.begin("read only", async (tx) => {
-          const cursor = tx.unsafe(text, params as never[]).cursor(limit);
-          for await (const batch of cursor) return [...batch];
-          return [];
-        });
-        return rows as unknown as T[];
+        // A connection of its own, so nothing this statement leaves on the
+        // session (a SET, an advisory lock) reaches anyone else.
+        const connection = await sql.reserve();
+        try {
+          await connection.unsafe("begin read only");
+          try {
+            // A cursor fetches only the first `limit` rows from the server,
+            // and its extended protocol allows a single statement.
+            const cursor = connection
+              .unsafe(text, params as never[])
+              .cursor(limit);
+            for await (const batch of cursor)
+              return [...batch] as unknown as T[];
+            return [];
+          } finally {
+            await connection.unsafe("rollback");
+          }
+        } finally {
+          // Resets settings and releases advisory locks the model may have
+          // taken, which would otherwise outlive the transaction.
+          await connection.unsafe("discard all");
+          connection.release();
+        }
       },
       close: () => sql.end({ timeout: 5 }),
     };
