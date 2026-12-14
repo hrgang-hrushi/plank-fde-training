@@ -122,7 +122,7 @@ A request is a piece of work filed for a team (operations, finance, support, ...
 - The suggestion fills the form for review; nothing is saved until the user submits.
 - The model's output is validated with the request schema; invalid output shows an error and leaves the form unchanged.
 
-### WB-20 Overview chart of requests per team · S · Figma: [Admin / Overview](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=4-2)
+### WB-20 Overview chart of requests per team · S · Done · Figma: [Admin / Overview](https://www.figma.com/design/Rq9XYjHXGSdrasPa8429wg?node-id=4-2)
 
 - The admin overview shows a bar chart of open requests per team.
 - Teams with no open requests show as zero.
