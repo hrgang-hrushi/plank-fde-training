@@ -16,9 +16,20 @@ export interface Database {
 }
 
 export type OpenOptions = {
-  /** Postgres itself rejects every write. Skips the schema. */
+  /**
+   * Postgres itself rejects every write: each query runs alone in a READ
+   * ONLY transaction, so a SET in one query cannot unlock the next. Skips
+   * the schema.
+   */
   readOnly?: boolean;
+  /**
+   * Read-only only: return at most this many rows. On Postgres a cursor
+   * fetches no more; PGlite (tests) reads the result, then cuts it.
+   */
+  maxRows?: number;
 };
+
+const DEFAULT_READ_ONLY_MAX_ROWS = 1_000;
 
 /** Where PGlite keeps the database when no DATABASE_URL is set. */
 export const LOCAL_DATA_DIR = path.join(process.cwd(), ".data", "pg");
@@ -27,12 +38,14 @@ const MEMORY_URL = "memory://";
 // Any fixed number: the advisory lock that serializes first-run schema setup.
 const SCHEMA_LOCK_ID = 7_340_501;
 const POSTGRES_URL = /^postgres(ql)?:\/\//;
+// Read-only connections serve a model's ad-hoc SQL: stop runaway queries.
+const READ_ONLY_STATEMENT_TIMEOUT_MS = 10_000;
 // One connection per serverless function; a few for a long-lived dev server.
 const MAX_CONNECTIONS = config.isVercel ? 1 : 5;
 
 async function openPostgres(
   url: string,
-  { readOnly = false }: OpenOptions,
+  { readOnly = false, maxRows }: OpenOptions,
 ): Promise<Database> {
   const { default: postgres } = await import("postgres");
   const sql = postgres(url, {
@@ -41,7 +54,6 @@ async function openPostgres(
     prepare: false,
     // "relation already exists, skipping" from the idempotent schema.
     onnotice: () => {},
-    connection: readOnly ? { default_transaction_read_only: true } : {},
   });
   if (!readOnly) {
     // Concurrent starts (several serverless functions on a fresh database)
@@ -51,6 +63,48 @@ async function openPostgres(
       await tx.unsafe("select pg_advisory_xact_lock($1)", [SCHEMA_LOCK_ID]);
       for (const statement of SCHEMA) await tx.unsafe(statement);
     });
+  }
+  if (readOnly) {
+    const limit = maxRows ?? DEFAULT_READ_ONLY_MAX_ROWS;
+    return {
+      async query<T extends Row>(
+        text: string,
+        params: readonly unknown[] = [],
+      ) {
+        // A connection of its own for the whole exchange. Everything runs
+        // inside one transaction, so it also holds on a transaction-mode
+        // pooler (such as Neon's), which may switch backends between them.
+        const connection = await sql.reserve();
+        try {
+          await connection.unsafe("begin read only");
+          await connection.unsafe(
+            `set local statement_timeout = ${READ_ONLY_STATEMENT_TIMEOUT_MS}`,
+          );
+          await connection.unsafe("savepoint query");
+          try {
+            // A cursor fetches only the first `limit` rows from the server,
+            // and its extended protocol allows a single statement.
+            const cursor = connection
+              .unsafe(text, params as never[])
+              .cursor(limit);
+            for await (const batch of cursor) {
+              return [...batch] as unknown as T[];
+            }
+            return [];
+          } finally {
+            // Undo what the statement left behind while this backend is
+            // still ours: rolling back reverts any SET, and advisory locks,
+            // which outlive a rollback, are released explicitly.
+            await connection.unsafe("rollback to savepoint query");
+            await connection.unsafe("select pg_advisory_unlock_all()");
+          }
+        } finally {
+          await connection.unsafe("rollback");
+          connection.release();
+        }
+      },
+      close: () => sql.end({ timeout: 5 }),
+    };
   }
   return {
     async query<T extends Row>(text: string, params: readonly unknown[] = []) {
@@ -63,18 +117,30 @@ async function openPostgres(
 
 async function openPglite(
   dataDir: string,
-  { readOnly = false }: OpenOptions,
+  { readOnly = false, maxRows }: OpenOptions,
 ): Promise<Database> {
   const { PGlite } = await import("@electric-sql/pglite");
   // PGlite creates the data directory but not its parents (e.g. `.data/`).
   if (dataDir !== MEMORY_URL) await mkdir(dataDir, { recursive: true });
   const db = await PGlite.create(dataDir);
   if (readOnly) {
-    await db.exec("set default_transaction_read_only = on");
-  } else {
-    // One connection, so no race: run the schema as is.
-    for (const statement of SCHEMA) await db.query(statement);
+    const limit = maxRows ?? DEFAULT_READ_ONLY_MAX_ROWS;
+    return {
+      async query<T extends Row>(
+        text: string,
+        params: readonly unknown[] = [],
+      ) {
+        return db.transaction(async (tx) => {
+          await tx.query("set transaction read only");
+          const result = await tx.query<T>(text, [...params]);
+          return result.rows.slice(0, limit);
+        });
+      },
+      close: () => db.close(),
+    };
   }
+  // One connection, so no race: run the schema as is.
+  for (const statement of SCHEMA) await db.query(statement);
   return {
     async query<T extends Row>(text: string, params: readonly unknown[] = []) {
       const result = await db.query<T>(text, [...params]);

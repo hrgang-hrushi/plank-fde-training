@@ -11,6 +11,16 @@
     "figma": {
       "type": "http",
       "url": "https://mcp.figma.com/mcp"
+    },
+    "workbot-database": {
+      "type": "stdio",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "tsx",
+        "--env-file-if-exists=.env.local",
+        "mcp/database.ts"
+      ]
     }
   }
 }
