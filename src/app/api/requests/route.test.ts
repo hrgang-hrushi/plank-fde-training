@@ -24,8 +24,8 @@ function get(query = ""): Request {
   return new Request(`${URL}${query}`);
 }
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
 });
 
 describe("GET /api/requests", () => {

@@ -1,0 +1,25 @@
+import { PRIORITIES, STATUSES, TEAMS } from "@/lib/requests/schema";
+
+/** `'a', 'b'` for a check constraint. The values are our own constants. */
+function sqlList(values: readonly string[]): string {
+  return values.map((value) => `'${value}'`).join(", ");
+}
+
+/**
+ * The database schema, run at startup. Every statement is idempotent, so it
+ * is safe to run on every start, against a new or an existing database.
+ */
+export const SCHEMA: readonly string[] = [
+  `create table if not exists requests (
+    id uuid primary key,
+    title text not null,
+    details text not null default '',
+    team text not null check (team in (${sqlList(TEAMS)})),
+    priority text not null check (priority in (${sqlList(PRIORITIES)})),
+    status text not null default 'open' check (status in (${sqlList(STATUSES)})),
+    created_at timestamptz not null default now(),
+    -- Insertion order: breaks ties between requests filed in the same instant.
+    seq bigint generated always as identity
+  )`,
+  `create index if not exists requests_created_at_idx on requests (created_at desc, seq desc)`,
+];

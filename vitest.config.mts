@@ -7,13 +7,12 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
-    // Tests always use the in-memory store, never a configured Redis.
-    env: {
-      VERCEL: "",
-      KV_REST_API_URL: "",
-      KV_REST_API_TOKEN: "",
-      UPSTASH_REDIS_REST_URL: "",
-      UPSTASH_REDIS_REST_TOKEN: "",
-    },
+    // Tests always use an in-memory database, never a configured Postgres.
+    env: { VERCEL: "", DATABASE_URL: "memory://" },
+    // The first query in each file (often in a beforeEach) starts PGlite
+    // (WebAssembly) and runs the schema: several seconds when every file
+    // starts at once on a busy machine.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });

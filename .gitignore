@@ -12,3 +12,6 @@ coverage/
 .turbo/
 .loop
 tsconfig.tsbuildinfo
+
+# Embedded PGlite database (src/lib/db.ts)
+/.data/

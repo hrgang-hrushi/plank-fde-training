@@ -21,8 +21,8 @@ async function createdId(): Promise<string> {
   return result.request.id;
 }
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
 });
 
 describe("PATCH /api/requests/[id]", () => {

@@ -1,38 +1,23 @@
-import { Redis } from "@upstash/redis";
-import type { z } from "zod";
-import { config } from "@/lib/config";
-import {
-  chooseRepository,
-  createMemoryRepository,
-  type RequestRepository,
-} from "./repository";
+import { z } from "zod";
+import { query } from "@/lib/db";
 import {
   RequestInputSchema,
+  RequestSchema,
+  STATUSES,
   StatusSchema,
   type Status,
   type WorkRequest,
 } from "./schema";
 import { canTransition } from "./transitions";
 
-// Both live on globalThis so they survive hot reloads and module reloads.
-const globalStore = globalThis as typeof globalThis & {
-  __workbotMemory?: ReturnType<typeof createMemoryRepository>;
-  __workbotRepository?: RequestRepository;
-};
+const COLUMNS = `id, title, details, team, priority, status, created_at as "createdAt"`;
+const IdSchema = z.uuid();
 
-function memory() {
-  globalStore.__workbotMemory ??= createMemoryRepository();
-  return globalStore.__workbotMemory;
-}
-
-function repository(): RequestRepository {
-  globalStore.__workbotRepository ??= chooseRepository(
-    config,
-    (credentials) =>
-      new Redis({ ...credentials, automaticDeserialization: false }),
-    memory(),
-  );
-  return globalStore.__workbotRepository;
+/** Validates a row and freezes it, so callers cannot change it in place. */
+function toRequest(row: Record<string, unknown>): WorkRequest {
+  const createdAt =
+    row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt;
+  return Object.freeze(RequestSchema.parse({ ...row, createdAt }));
 }
 
 export type CreateRequestResult =
@@ -44,14 +29,14 @@ export async function createRequest(
   const parsed = RequestInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error };
 
-  const request: WorkRequest = Object.freeze({
-    ...parsed.data,
-    id: crypto.randomUUID(),
-    status: "open",
-    createdAt: new Date().toISOString(),
-  });
-  await repository().add(request);
-  return { ok: true, request };
+  const { title, details, team, priority } = parsed.data;
+  const [row] = await query(
+    `insert into requests (id, title, details, team, priority, status, created_at)
+     values ($1, $2, $3, $4, $5, 'open', $6)
+     returning ${COLUMNS}`,
+    [crypto.randomUUID(), title, details, team, priority, new Date()],
+  );
+  return { ok: true, request: toRequest(row) };
 }
 
 export type UpdateStatusResult =
@@ -59,9 +44,16 @@ export type UpdateStatusResult =
   | { ok: false; reason: "invalid_status" | "not_found" | "conflict" }
   | { ok: false; reason: "invalid_transition"; from: Status; to: Status };
 
-const MAX_UPDATE_ATTEMPTS = 3;
+/** The statuses a request may be in to move to `to`. */
+function allowedFrom(to: Status): Status[] {
+  return STATUSES.filter((from) => canTransition(from, to));
+}
 
-/** Moves a request to a new status, if the transition rule allows it. */
+/**
+ * Moves a request to a new status, if the transition rule allows it. The
+ * rule is checked in the same UPDATE that writes, so it holds under
+ * concurrent changes.
+ */
 export async function updateRequestStatus(
   id: string,
   status: unknown,
@@ -69,39 +61,50 @@ export async function updateRequestStatus(
   const parsed = StatusSchema.safeParse(status);
   if (!parsed.success) return { ok: false, reason: "invalid_status" };
   const to = parsed.data;
+  if (!IdSchema.safeParse(id).success)
+    return { ok: false, reason: "not_found" };
 
-  // Compare-and-swap with a few retries: if another change lands between the
-  // read and the write, re-read and check the transition rule again.
-  for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt++) {
-    const current = await repository().get(id);
-    if (!current) return { ok: false, reason: "not_found" };
-    if (!canTransition(current.status, to)) {
-      return {
-        ok: false,
-        reason: "invalid_transition",
-        from: current.status,
-        to,
-      };
-    }
-    const request: WorkRequest = Object.freeze({ ...current, status: to });
-    if (await repository().replace(current, request)) {
-      return { ok: true, request };
-    }
+  const [row] = await query(
+    `update requests set status = $2
+     where id = $1 and status = any($3::text[])
+     returning ${COLUMNS}`,
+    [id, to, allowedFrom(to)],
+  );
+  if (row) return { ok: true, request: toRequest(row) };
+
+  // Nothing updated: say why, from the current row.
+  const current = await getRequest(id);
+  if (!current) return { ok: false, reason: "not_found" };
+  if (!canTransition(current.status, to)) {
+    return {
+      ok: false,
+      reason: "invalid_transition",
+      from: current.status,
+      to,
+    };
   }
+  // It changed to an allowed status between the update and this read.
   return { ok: false, reason: "conflict" };
 }
 
 /** Every request, newest first. */
 export async function listRequests(): Promise<WorkRequest[]> {
-  return repository().all();
+  const rows = await query(
+    `select ${COLUMNS} from requests order by created_at desc, seq desc`,
+  );
+  return rows.map(toRequest);
 }
 
 /** One request by id, or null when no request has that id. */
 export async function getRequest(id: string): Promise<WorkRequest | null> {
-  return repository().get(id);
+  if (!IdSchema.safeParse(id).success) return null;
+  const [row] = await query(`select ${COLUMNS} from requests where id = $1`, [
+    id,
+  ]);
+  return row ? toRequest(row) : null;
 }
 
-/** Empties the in-memory store. For tests only. */
-export function resetRequests(): void {
-  memory().clear();
+/** Deletes every request. For tests only. */
+export async function resetRequests(): Promise<void> {
+  await query("delete from requests");
 }
