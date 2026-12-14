@@ -7,6 +7,7 @@ import {
   StatusBadge,
   formatLabel,
 } from "@/components/request-badges";
+import { RequestSearch } from "@/components/request-search";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -79,6 +80,7 @@ async function FilteredRequests({
 function RequestFilterLinks({ filters }: { filters: RequestFilters }) {
   return (
     <div className="flex flex-col gap-2">
+      <RequestSearch filters={filters} />
       <FilterRow
         label="Team"
         options={TEAMS}
@@ -160,13 +162,13 @@ function RequestsTable({ requests }: { requests: readonly WorkRequest[] }) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed p-10 text-center">
         <p className="text-muted-foreground">
-          No requests match these filters.
+          No requests match this search and these filters.
         </p>
         <Link
           href={filterHref({})}
           className={buttonVariants({ variant: "outline" })}
         >
-          Clear filters
+          Clear search and filters
         </Link>
       </div>
     );

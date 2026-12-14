@@ -61,6 +61,30 @@ describe("GET /api/requests", () => {
     expect(byStatus.requests).toEqual([]);
   });
 
+  test("searches title and details together with the filters", async () => {
+    await POST(post(JSON.stringify({ title: "New laptop", team: "support" })));
+    await POST(
+      post(
+        JSON.stringify({
+          title: "Refund",
+          details: "Laptop sleeve",
+          team: "finance",
+        }),
+      ),
+    );
+    await POST(post(JSON.stringify({ title: "Payroll", team: "finance" })));
+
+    const all = GetResponseSchema.parse(
+      await (await GET(get("?q=LAPTOP"))).json(),
+    );
+    const finance = GetResponseSchema.parse(
+      await (await GET(get("?q=laptop&team=finance"))).json(),
+    );
+
+    expect(all.requests.map((r) => r.title)).toEqual(["Refund", "New laptop"]);
+    expect(finance.requests.map((r) => r.title)).toEqual(["Refund"]);
+  });
+
   test("ignores unknown filter values", async () => {
     await POST(post(JSON.stringify({ title: "Support", team: "support" })));
 
