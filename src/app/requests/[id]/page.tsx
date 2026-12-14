@@ -11,6 +11,7 @@ import {
 } from "@/components/request-badges";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 import { getRequest } from "@/lib/requests/store";
 import { nextStatuses } from "@/lib/requests/transitions";
 import { changeStatus } from "./actions";
@@ -54,6 +55,11 @@ async function RequestDetail({ id }: { id: string }) {
   await io();
   const request = await getRequest(id);
   if (!request) notFound();
+  await track("request_viewed", {
+    requestId: request.id,
+    team: request.team,
+    status: request.status,
+  });
 
   return (
     <article className="flex flex-col gap-6">

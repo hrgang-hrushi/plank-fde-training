@@ -81,6 +81,7 @@ describe("updateRequestStatus", () => {
     expect(result).toEqual({
       ok: true,
       request: { ...request, status: "in_progress" },
+      from: "open",
     });
     expect((await getRequest(request.id))?.status).toBe("in_progress");
   });

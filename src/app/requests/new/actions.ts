@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { track } from "@/lib/analytics";
 import { parseRequestForm, type RequestFormState } from "@/lib/requests/form";
 import { createRequest } from "@/lib/requests/store";
 
@@ -24,5 +25,10 @@ export async function submitRequest(
       attempt: previous.attempt + 1,
     };
   }
+  await track("request_submitted", {
+    requestId: created.request.id,
+    team: created.request.team,
+    priority: created.request.priority,
+  });
   redirect("/requests");
 }

@@ -11,6 +11,9 @@ import {
 import { canTransition } from "./transitions";
 
 const COLUMNS = `id, title, details, team, priority, status, created_at as "createdAt"`;
+const QUALIFIED_COLUMNS = COLUMNS.split(", ")
+  .map((column) => `requests.${column}`)
+  .join(", ");
 const IdSchema = z.uuid();
 
 /** Validates a row and freezes it, so callers cannot change it in place. */
@@ -40,7 +43,7 @@ export async function createRequest(
 }
 
 export type UpdateStatusResult =
-  | { ok: true; request: WorkRequest }
+  | { ok: true; request: WorkRequest; from: Status }
   | { ok: false; reason: "invalid_status" | "not_found" | "conflict" }
   | { ok: false; reason: "invalid_transition"; from: Status; to: Status };
 
@@ -64,13 +67,26 @@ export async function updateRequestStatus(
   if (!IdSchema.safeParse(id).success)
     return { ok: false, reason: "not_found" };
 
+  // The CTE reads the old status in the same statement; FOR UPDATE stops a
+  // concurrent change from landing between the read and the write.
   const [row] = await query(
-    `update requests set status = $2
-     where id = $1 and status = any($3::text[])
-     returning ${COLUMNS}`,
+    `with previous as (
+       select status from requests where id = $1 for update
+     )
+     update requests set status = $2
+     from previous
+     where requests.id = $1 and previous.status = any($3::text[])
+     returning ${QUALIFIED_COLUMNS}, previous.status as "from"`,
     [id, to, allowedFrom(to)],
   );
-  if (row) return { ok: true, request: toRequest(row) };
+  if (row) {
+    const { from, ...updated } = row;
+    return {
+      ok: true,
+      request: toRequest(updated),
+      from: StatusSchema.parse(from),
+    };
+  }
 
   // Nothing updated: say why, from the current row.
   const current = await getRequest(id);

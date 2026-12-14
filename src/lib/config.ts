@@ -10,4 +10,21 @@ export const config = {
   // For the database MCP server: a role that can only SELECT
   // (mcp/readonly-role.sql). Falls back to DATABASE_URL, read-only per query.
   databaseReadonlyUrl: process.env.DATABASE_READONLY_URL || null,
+  // PostHog. Without POSTHOG_KEY, analytics events are not sent.
+  posthog: process.env.POSTHOG_KEY
+    ? {
+        key: process.env.POSTHOG_KEY,
+        host: process.env.POSTHOG_HOST || "https://us.i.posthog.com",
+      }
+    : null,
+  // Read access for the PostHog MCP server (mcp/posthog.ts). The project key
+  // above only writes events; reading them needs a personal API key.
+  posthogApi:
+    process.env.POSTHOG_PROJECT_ID && process.env.POSTHOG_PERSONAL_KEY
+      ? {
+          projectId: process.env.POSTHOG_PROJECT_ID,
+          personalKey: process.env.POSTHOG_PERSONAL_KEY,
+          host: process.env.POSTHOG_API_HOST || "https://us.posthog.com",
+        }
+      : null,
 };
