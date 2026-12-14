@@ -21,6 +21,16 @@
         "--env-file-if-exists=.env.local",
         "mcp/database.ts"
       ]
+    },
+    "workbot-posthog": {
+      "type": "stdio",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "tsx",
+        "--env-file-if-exists=.env.local",
+        "mcp/posthog.ts"
+      ]
     }
   }
 }
