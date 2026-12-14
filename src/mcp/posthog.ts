@@ -27,12 +27,15 @@ type RawEvent = {
 
 type RawDefinition = { name: string; last_seen_at: string | null };
 
+type DefinitionPage = { next: string | null; results: RawDefinition[] };
+
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 const DEFAULT_WINDOW_MINUTES = 60;
 const MAX_WINDOW_MINUTES = 7 * 24 * 60;
 const CHECK_WINDOW_MINUTES = 10;
 const DEFINITIONS_LIMIT = 500;
+const MAX_DEFINITION_PAGES = 10;
 const REQUEST_TIMEOUT_MS = 10_000;
 const MS_PER_MINUTE = 60_000;
 
@@ -76,13 +79,10 @@ export function posthogServer(
 ): McpServer {
   const server = new McpServer({ name: "workbot-posthog", version: "1.0.0" });
 
-  async function get<T>(
-    path: string,
-    params: Record<string, string | undefined>,
-  ): Promise<T> {
-    const url = new URL(`/api/projects/${api.projectId}/${path}`, api.host);
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined) url.searchParams.set(key, value);
+  async function fetchJson<T>(url: URL): Promise<T> {
+    // The personal key goes only to the configured PostHog host.
+    if (url.origin !== new URL(api.host).origin) {
+      throw new Error(`Refusing to send the PostHog key to ${url.origin}.`);
     }
     const response = await fetcher(url.toString(), {
       headers: { authorization: `Bearer ${api.personalKey}` },
@@ -91,10 +91,38 @@ export function posthogServer(
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 200);
       throw new Error(
-        `PostHog answered ${response.status} for ${path}: ${detail}`,
+        `PostHog answered ${response.status} for ${url.pathname}: ${detail}`,
       );
     }
     return (await response.json()) as T;
+  }
+
+  function get<T>(
+    path: string,
+    params: Record<string, string | undefined>,
+  ): Promise<T> {
+    const url = new URL(`/api/projects/${api.projectId}/${path}`, api.host);
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) url.searchParams.set(key, value);
+    }
+    return fetchJson<T>(url);
+  }
+
+  /** Every page of event definitions, up to MAX_DEFINITION_PAGES. */
+  async function definitions(): Promise<{
+    results: RawDefinition[];
+    complete: boolean;
+  }> {
+    let page = await get<DefinitionPage>("event_definitions/", {
+      limit: String(DEFINITIONS_LIMIT),
+    });
+    const results = [...page.results];
+    for (let fetched = 1; page.next; fetched += 1) {
+      if (fetched === MAX_DEFINITION_PAGES) return { results, complete: false };
+      page = await fetchJson<DefinitionPage>(new URL(page.next));
+      results.push(...page.results);
+    }
+    return { results, complete: true };
   }
 
   function since(minutes: number): string {
@@ -155,24 +183,24 @@ export function posthogServer(
     {
       title: "Event names",
       description:
-        "Lists every custom event name the project has seen, with when each was last seen. PostHog's own $ events are left out.",
+        "Lists the custom event names the project has seen, with when each was last seen. PostHog's own $ events are left out. complete is false if the list was cut short.",
       annotations: { readOnlyHint: true },
     },
     async () => {
       try {
-        const body = await get<{ results: RawDefinition[] }>(
-          "event_definitions/",
-          { limit: String(DEFINITIONS_LIMIT) },
-        );
-        return ok(
-          body.results
+        const { results, complete } = await definitions();
+        return ok({
+          // false: there were more pages than were read; an event missing
+          // from this list may still exist.
+          complete,
+          events: results
             .filter((definition) => !definition.name.startsWith("$"))
             .map((definition) => ({
               name: definition.name,
               lastSeenAt: definition.last_seen_at,
             }))
             .sort((a, b) => a.name.localeCompare(b.name)),
-        );
+        });
       } catch (error) {
         return fail(error);
       }

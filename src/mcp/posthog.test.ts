@@ -23,14 +23,17 @@ const SUBMITTED = {
   },
 };
 
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
 function fakeFetch(body: unknown, status = 200) {
-  return vi.fn(
-    async () =>
-      new Response(JSON.stringify(body), {
-        status,
-        headers: { "content-type": "application/json" },
-      }),
-  );
+  return vi.fn<Fetch>(async () => json(body, status));
 }
 
 async function connect(fetcher: ReturnType<typeof fakeFetch>) {
@@ -107,6 +110,7 @@ describe("the PostHog MCP server", () => {
 
   test("get-event-definitions lists event names and when each was last seen", async () => {
     const fetcher = fakeFetch({
+      next: null,
       results: [
         { name: "request_viewed", last_seen_at: "2026-12-14T09:59:00Z" },
         { name: "$pageview", last_seen_at: "2026-12-14T09:00:00Z" },
@@ -120,10 +124,70 @@ describe("the PostHog MCP server", () => {
     expect(requestedUrl(fetcher).pathname).toBe(
       "/api/projects/4242/event_definitions/",
     );
-    expect(JSON.parse(result.text)).toEqual([
-      { name: "request_form_viewed", lastSeenAt: null },
-      { name: "request_viewed", lastSeenAt: "2026-12-14T09:59:00Z" },
-    ]);
+    expect(JSON.parse(result.text)).toEqual({
+      complete: true,
+      events: [
+        { name: "request_form_viewed", lastSeenAt: null },
+        { name: "request_viewed", lastSeenAt: "2026-12-14T09:59:00Z" },
+      ],
+    });
+  });
+
+  test("get-event-definitions follows every page", async () => {
+    const next = `${API.host}/api/projects/4242/event_definitions/?limit=500&offset=500`;
+    const fetcher = vi.fn<Fetch>(async (url) =>
+      url === next
+        ? json({
+            next: null,
+            results: [{ name: "request_submitted", last_seen_at: null }],
+          })
+        : json({
+            next,
+            results: [{ name: "request_viewed", last_seen_at: null }],
+          }),
+    );
+    const client = await connect(fetcher);
+
+    const result = await call(client, "get-event-definitions");
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(result.text)).toEqual({
+      complete: true,
+      events: [
+        { name: "request_submitted", lastSeenAt: null },
+        { name: "request_viewed", lastSeenAt: null },
+      ],
+    });
+  });
+
+  test("get-event-definitions never sends the key to another host", async () => {
+    const fetcher = fakeFetch({
+      next: "https://elsewhere.example/api/projects/4242/event_definitions/?offset=500",
+      results: [{ name: "request_viewed", last_seen_at: null }],
+    });
+    const client = await connect(fetcher);
+
+    const result = await call(client, "get-event-definitions");
+
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(result.isError).toBe(true);
+  });
+
+  test("get-event-definitions says when it stopped before the last page", async () => {
+    let page = 0;
+    const fetcher = vi.fn<Fetch>(async () => {
+      page += 1;
+      return json({
+        next: `${API.host}/api/projects/4242/event_definitions/?offset=${page * 500}`,
+        results: [{ name: `event_${page}`, last_seen_at: null }],
+      });
+    });
+    const client = await connect(fetcher);
+
+    const result = await call(client, "get-event-definitions");
+
+    expect(fetcher).toHaveBeenCalledTimes(10);
+    expect(JSON.parse(result.text).complete).toBe(false);
   });
 
   test("check-event-fired answers yes in one sentence", async () => {
