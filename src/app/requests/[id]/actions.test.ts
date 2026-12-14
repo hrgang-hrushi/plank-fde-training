@@ -45,6 +45,16 @@ describe("changeStatus", () => {
     });
   });
 
+  test("does not track a submit that leaves the status as it was", async () => {
+    const id = await createdId();
+    await changeStatus(id, "in_progress");
+    track.mockClear();
+
+    await changeStatus(id, "in_progress");
+
+    expect(track).not.toHaveBeenCalled();
+  });
+
   test("leaves a done request done when asked to reopen it", async () => {
     const id = await createdId();
     await changeStatus(id, "done");
