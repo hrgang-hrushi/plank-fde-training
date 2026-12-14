@@ -79,6 +79,7 @@ describe("the database MCP server", () => {
 
     const body = JSON.parse(result.text);
     expect(body.rows).toHaveLength(100);
+    expect(body.rowCount).toBe(100);
     expect(body.truncated).toBe(true);
   });
 
@@ -149,6 +150,28 @@ describe("over a read-only connection", () => {
       database.query(text, params),
     );
 
+    const result = await call(client, "query", {
+      sql: "create table sneaky (id int)",
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.text).toMatch(/read-only/);
+    await client.close();
+    await database.close();
+  });
+
+  test("a SET in one call does not unlock writes in the next", async () => {
+    const database = await openDatabase("memory://", {
+      readOnly: true,
+      maxRows: 101,
+    });
+    const client = await connect((text, params) =>
+      database.query(text, params),
+    );
+
+    await call(client, "query", {
+      sql: "set default_transaction_read_only = off",
+    });
     const result = await call(client, "query", {
       sql: "create table sneaky (id int)",
     });

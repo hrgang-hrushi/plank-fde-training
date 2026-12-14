@@ -28,5 +28,5 @@ Some folders have their own `CLAUDE.md`, which Claude Code loads the first time 
 
 - Skills: `/component <Name>`, `/api-route <name> [METHODS]`, `/pre-deploy`, and `/pr-review [pr-number]`.
 - Reviewer subagents, run in parallel by `/pr-review`: `bug-hunter`, `performance-reviewer`, `security-reviewer` (read-only).
-- MCP servers in `.mcp.json`: Linear (tickets), GitHub (pull requests), Figma (designs), and our own `workbot-database` (`mcp/database.ts`, tools in `src/mcp/database.ts`): `query`, `schema` and `describe-table` over `DATABASE_URL`, opened read-only so Postgres rejects writes. Use it to check data while you build. The backlog is mirrored in `docs/backlog.md`; read a ticket there by its id (e.g. WB-5).
+- MCP servers in `.mcp.json`: Linear (tickets), GitHub (pull requests), Figma (designs), and our own `workbot-database` (`mcp/database.ts`, tools in `src/mcp/database.ts`): `query`, `schema` and `describe-table` as a `SELECT`-only role (`DATABASE_READONLY_URL`; create it with `psql -d workbot -f mcp/readonly-role.sql`), each query alone in a read-only transaction. Use it to check data while you build. The backlog is mirrored in `docs/backlog.md`; read a ticket there by its id (e.g. WB-5).
 - Hook: after every Edit or Write, Prettier formats the edited file (`.claude/settings.json`).

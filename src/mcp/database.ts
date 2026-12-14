@@ -109,10 +109,11 @@ export function databaseServer(run: RunQuery): McpServer {
     async ({ sql }) => {
       try {
         const rows = await run(sql);
+        const shown = rows.slice(0, MAX_ROWS);
         return ok({
-          rowCount: rows.length,
+          rowCount: shown.length,
           truncated: rows.length > MAX_ROWS,
-          rows: rows.slice(0, MAX_ROWS),
+          rows: shown,
         });
       } catch (error) {
         return fail(error);

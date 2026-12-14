@@ -1,22 +1,35 @@
 // The database MCP server, run by Claude Code over stdio (see .mcp.json).
-// It opens DATABASE_URL read-only, so Postgres rejects any write the model
-// sends, whatever the SQL. stdout carries the protocol; log to stderr only.
+// Two layers keep it read-only, both enforced by Postgres, not by prompts:
+// - DATABASE_READONLY_URL connects as a role that can only SELECT
+//   (mcp/readonly-role.sql), whatever SQL the model sends;
+// - every query runs alone in a READ ONLY transaction, capped at MAX_ROWS.
+// stdout carries the protocol; log to stderr only.
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { config } from "@/lib/config";
 import { openDatabase } from "@/lib/db";
-import { databaseServer } from "@/mcp/database";
+import { MAX_ROWS, databaseServer } from "@/mcp/database";
 
-if (!config.databaseUrl) {
+const url = config.databaseReadonlyUrl ?? config.databaseUrl;
+if (!url) {
   console.error(
-    "DATABASE_URL is not set. Add it to .env.local, e.g. postgres://localhost/workbot.",
+    "Set DATABASE_READONLY_URL (or DATABASE_URL) in .env.local. See mcp/readonly-role.sql.",
   );
   process.exit(1);
+}
+if (!config.databaseReadonlyUrl) {
+  console.error(
+    "DATABASE_READONLY_URL is not set: using DATABASE_URL, read-only per query only. See mcp/readonly-role.sql.",
+  );
 }
 
 // tsx compiles this file as CommonJS (package.json has no "type": "module"),
 // which forbids top-level await, so startup runs inside main().
 async function main(databaseUrl: string): Promise<void> {
-  const database = await openDatabase(databaseUrl, { readOnly: true });
+  const database = await openDatabase(databaseUrl, {
+    readOnly: true,
+    // One more than the tool returns, so it can say the result was cut.
+    maxRows: MAX_ROWS + 1,
+  });
   const server = databaseServer((text, params) => database.query(text, params));
   await server.connect(new StdioServerTransport());
   // The open connection would keep the process alive after the client goes.
@@ -26,7 +39,7 @@ async function main(databaseUrl: string): Promise<void> {
   console.error("workbot-database MCP server ready (read-only)");
 }
 
-main(config.databaseUrl).catch((error: unknown) => {
+main(url).catch((error: unknown) => {
   console.error("workbot-database MCP server failed to start:", error);
   process.exit(1);
 });

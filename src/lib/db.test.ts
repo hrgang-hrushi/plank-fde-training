@@ -67,6 +67,20 @@ describe("openDatabase", () => {
     await database.close();
   });
 
+  test("caps rows at maxRows when opened read-only", async () => {
+    const database = await openDatabase("memory://", {
+      readOnly: true,
+      maxRows: 10,
+    });
+
+    const rows = await database.query(
+      "select n from generate_series(1, 1000) as n",
+    );
+
+    expect(rows).toHaveLength(10);
+    await database.close();
+  });
+
   test("refuses an unknown URL scheme", async () => {
     await expect(openDatabase("mysql://localhost/workbot")).rejects.toThrow(
       /postgres/,

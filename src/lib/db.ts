@@ -15,9 +15,17 @@ export interface Database {
 }
 
 export type OpenOptions = {
-  /** Postgres itself rejects every write. Skips the schema. */
+  /**
+   * Postgres itself rejects every write: each query runs alone in a READ
+   * ONLY transaction, so a SET in one query cannot unlock the next. Skips
+   * the schema.
+   */
   readOnly?: boolean;
+  /** Read-only only: fetch at most this many rows (a cursor on Postgres). */
+  maxRows?: number;
 };
+
+const DEFAULT_READ_ONLY_MAX_ROWS = 1_000;
 
 /** Where PGlite keeps the database when no DATABASE_URL is set. */
 export const LOCAL_DATA_DIR = path.join(process.cwd(), ".data", "pg");
@@ -33,7 +41,7 @@ const MAX_CONNECTIONS = config.isVercel ? 1 : 5;
 
 async function openPostgres(
   url: string,
-  { readOnly = false }: OpenOptions,
+  { readOnly = false, maxRows }: OpenOptions,
 ): Promise<Database> {
   const { default: postgres } = await import("postgres");
   const sql = postgres(url, {
@@ -58,6 +66,25 @@ async function openPostgres(
       for (const statement of SCHEMA) await tx.unsafe(statement);
     });
   }
+  if (readOnly) {
+    const limit = maxRows ?? DEFAULT_READ_ONLY_MAX_ROWS;
+    return {
+      // A cursor fetches only the first `limit` rows from the server, and
+      // its extended protocol allows a single statement per query.
+      async query<T extends Row>(
+        text: string,
+        params: readonly unknown[] = [],
+      ) {
+        const rows = await sql.begin("read only", async (tx) => {
+          const cursor = tx.unsafe(text, params as never[]).cursor(limit);
+          for await (const batch of cursor) return [...batch];
+          return [];
+        });
+        return rows as unknown as T[];
+      },
+      close: () => sql.end({ timeout: 5 }),
+    };
+  }
   return {
     async query<T extends Row>(text: string, params: readonly unknown[] = []) {
       const rows = await sql.unsafe(text, params as never[]);
@@ -69,16 +96,28 @@ async function openPostgres(
 
 async function openPglite(
   dataDir: string,
-  { readOnly = false }: OpenOptions,
+  { readOnly = false, maxRows }: OpenOptions,
 ): Promise<Database> {
   const { PGlite } = await import("@electric-sql/pglite");
   const db = await PGlite.create(dataDir);
   if (readOnly) {
-    await db.exec("set default_transaction_read_only = on");
-  } else {
-    // One connection, so no race: run the schema as is.
-    for (const statement of SCHEMA) await db.query(statement);
+    const limit = maxRows ?? DEFAULT_READ_ONLY_MAX_ROWS;
+    return {
+      async query<T extends Row>(
+        text: string,
+        params: readonly unknown[] = [],
+      ) {
+        return db.transaction(async (tx) => {
+          await tx.query("set transaction read only");
+          const result = await tx.query<T>(text, [...params]);
+          return result.rows.slice(0, limit);
+        });
+      },
+      close: () => db.close(),
+    };
   }
+  // One connection, so no race: run the schema as is.
+  for (const statement of SCHEMA) await db.query(statement);
   return {
     async query<T extends Row>(text: string, params: readonly unknown[] = []) {
       const result = await db.query<T>(text, [...params]);
