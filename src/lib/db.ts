@@ -26,6 +26,8 @@ const MEMORY_URL = "memory://";
 // Any fixed number: the advisory lock that serializes first-run schema setup.
 const SCHEMA_LOCK_ID = 7_340_501;
 const POSTGRES_URL = /^postgres(ql)?:\/\//;
+// Read-only connections serve a model's ad-hoc SQL: stop runaway queries.
+const READ_ONLY_STATEMENT_TIMEOUT_MS = 10_000;
 // One connection per serverless function; a few for a long-lived dev server.
 const MAX_CONNECTIONS = config.isVercel ? 1 : 5;
 
@@ -40,7 +42,12 @@ async function openPostgres(
     prepare: false,
     // "relation already exists, skipping" from the idempotent schema.
     onnotice: () => {},
-    connection: readOnly ? { default_transaction_read_only: true } : {},
+    connection: readOnly
+      ? {
+          default_transaction_read_only: true,
+          statement_timeout: READ_ONLY_STATEMENT_TIMEOUT_MS,
+        }
+      : {},
   });
   if (!readOnly) {
     // Concurrent starts (several serverless functions on a fresh database)
