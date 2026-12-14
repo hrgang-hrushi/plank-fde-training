@@ -23,6 +23,8 @@ export type OpenOptions = {
 export const LOCAL_DATA_DIR = path.join(process.cwd(), ".data", "pg");
 
 const MEMORY_URL = "memory://";
+// Any fixed number: the advisory lock that serializes first-run schema setup.
+const SCHEMA_LOCK_ID = 7_340_501;
 const POSTGRES_URL = /^postgres(ql)?:\/\//;
 // One connection per serverless function; a few for a long-lived dev server.
 const MAX_CONNECTIONS = config.isVercel ? 1 : 5;
@@ -40,6 +42,15 @@ async function openPostgres(
     onnotice: () => {},
     connection: readOnly ? { default_transaction_read_only: true } : {},
   });
+  if (!readOnly) {
+    // Concurrent starts (several serverless functions on a fresh database)
+    // would race on CREATE TABLE IF NOT EXISTS. The transaction-scoped lock
+    // makes them take turns; each later one finds the schema in place.
+    await sql.begin(async (tx) => {
+      await tx.unsafe("select pg_advisory_xact_lock($1)", [SCHEMA_LOCK_ID]);
+      for (const statement of SCHEMA) await tx.unsafe(statement);
+    });
+  }
   return {
     async query<T extends Row>(text: string, params: readonly unknown[] = []) {
       const rows = await sql.unsafe(text, params as never[]);
@@ -55,7 +66,12 @@ async function openPglite(
 ): Promise<Database> {
   const { PGlite } = await import("@electric-sql/pglite");
   const db = await PGlite.create(dataDir);
-  if (readOnly) await db.exec("set default_transaction_read_only = on");
+  if (readOnly) {
+    await db.exec("set default_transaction_read_only = on");
+  } else {
+    // One connection, so no race: run the schema as is.
+    for (const statement of SCHEMA) await db.query(statement);
+  }
   return {
     async query<T extends Row>(text: string, params: readonly unknown[] = []) {
       const result = await db.query<T>(text, [...params]);
@@ -68,26 +84,19 @@ async function openPglite(
 /**
  * Opens a database. A postgres:// URL uses postgres.js; `memory://` or a
  * directory path uses embedded PGlite, which runs the same SQL. Unless
- * read-only, runs the schema first.
+ * read-only, runs the schema first (src/lib/schema.ts).
  */
 export async function openDatabase(
   url: string,
   options: OpenOptions = {},
 ): Promise<Database> {
-  let database: Database;
-  if (POSTGRES_URL.test(url)) {
-    database = await openPostgres(url, options);
-  } else if (url === MEMORY_URL || !url.includes("://")) {
-    database = await openPglite(url, options);
-  } else {
-    throw new Error(
-      "DATABASE_URL must be a postgres:// URL, memory://, or a directory.",
-    );
+  if (POSTGRES_URL.test(url)) return openPostgres(url, options);
+  if (url === MEMORY_URL || !url.includes("://")) {
+    return openPglite(url, options);
   }
-  if (!options.readOnly) {
-    for (const statement of SCHEMA) await database.query(statement);
-  }
-  return database;
+  throw new Error(
+    "DATABASE_URL must be a postgres:// URL, memory://, or a directory.",
+  );
 }
 
 function appDatabaseUrl(): string {
