@@ -10,6 +10,9 @@ export function SiteHeader() {
         <Link href="/chat" className="underline-offset-4 hover:underline">
           Chat
         </Link>
+        <Link href="/dashboards" className="underline-offset-4 hover:underline">
+          Pages
+        </Link>
         <Link href="/requests" className="underline-offset-4 hover:underline">
           Requests
         </Link>

@@ -6,6 +6,19 @@ One repository for the whole course. Day 1 scaffolds it, and every day after
 adds to it: WorkBot, an enterprise workflow platform, grows here week by week.
 There are no per-day folders. The project is the deliverable.
 
+## Day 9: generated pages
+
+Open `/dashboards` to build an operations dashboard, a request intake form, or a
+request explorer. WorkBot streams a `json-render` spec from a catalog of 23
+approved components. Dashboards use live request counts, tables can be sorted
+and filtered, and the generated form creates a request through `/api/requests`.
+Follow-up prompts can change a chart while keeping the rest of the page.
+
+The generator uses a no-cost prompt interpreter because no model API key is
+configured. It supports request dashboards, charts, timelines and forms; it
+does not claim to understand arbitrary prompts. Sales prompts show an honest
+unavailable state until a sales data source is connected.
+
 ## How verification works
 
 When you finish a day, open the day's page in the course and press
