@@ -16,6 +16,12 @@ export default function Home() {
             Chat with WorkBot
           </Link>
           <Link
+            href="/dashboards"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Generate a page
+          </Link>
+          <Link
             href="/api/health"
             className={buttonVariants({ variant: "outline" })}
           >

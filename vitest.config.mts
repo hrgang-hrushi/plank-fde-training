@@ -21,7 +21,7 @@ export default defineConfig({
     // The first query in each file (often in a beforeEach) starts PGlite
     // (WebAssembly) and runs the schema: several seconds when every file
     // starts at once on a busy machine.
-    maxWorkers: 4,
+    maxWorkers: 2,
     testTimeout: 30_000,
     hookTimeout: 30_000,
   },
