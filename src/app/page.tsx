@@ -12,8 +12,8 @@ export default function Home() {
           reports back with finished results.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/admin/settings" className={buttonVariants()}>
-            Open settings
+          <Link href="/chat" className={buttonVariants()}>
+            Chat with WorkBot
           </Link>
           <Link
             href="/api/health"

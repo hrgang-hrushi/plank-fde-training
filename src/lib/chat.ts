@@ -1,0 +1,31 @@
+import { createAnthropic } from "@ai-sdk/anthropic";
+import { createOpenAI } from "@ai-sdk/openai";
+import { tool } from "ai";
+import { config } from "@/lib/config";
+import { availableTools } from "@/lib/tools";
+
+/** Paid providers are opt-in; the default web chat uses local demo rules. */
+export function chatModel() {
+  if (config.chatProvider === "anthropic" && config.anthropicApiKey)
+    return createAnthropic({ apiKey: config.anthropicApiKey })(
+      config.chatModel ?? "claude-haiku-5-5",
+    );
+  if (config.chatProvider === "openai" && config.openaiApiKey)
+    return createOpenAI({ apiKey: config.openaiApiKey })(
+      config.chatModel ?? "gpt-5.4-mini",
+    );
+  throw new Error("A chat provider has not been configured.");
+}
+
+export function chatTools() {
+  return Object.fromEntries(
+    availableTools().map((item) => [
+      item.name,
+      tool({
+        description: item.description,
+        inputSchema: item.schema,
+        execute: async (input) => item.run(input as never),
+      }),
+    ]),
+  );
+}

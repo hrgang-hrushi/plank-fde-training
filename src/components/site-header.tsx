@@ -7,6 +7,9 @@ export function SiteHeader() {
         WorkBot
       </Link>
       <nav className="flex items-center gap-4 text-sm">
+        <Link href="/chat" className="underline-offset-4 hover:underline">
+          Chat
+        </Link>
         <Link href="/requests" className="underline-offset-4 hover:underline">
           Requests
         </Link>

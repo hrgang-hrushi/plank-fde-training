@@ -29,6 +29,8 @@ export const config = {
       : null,
   // Model providers (src/lib/providers.ts). Each is optional: a provider
   // without its key cannot be selected.
+  chatProvider: process.env.CHAT_PROVIDER || null,
+  chatModel: process.env.CHAT_MODEL || null,
   braveSearchKey: process.env.BRAVE_SEARCH_API_KEY || null,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || null,
   openaiApiKey: process.env.OPENAI_API_KEY || null,
