@@ -12,6 +12,7 @@ import {
   type ProviderName,
 } from "@/lib/providers";
 import { createSession, formatCost, type Session } from "@/lib/session";
+import { research } from "@/lib/research";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 
 const DEFAULT_MAX_TOKENS = 4096;
@@ -22,6 +23,7 @@ const HELP = `Commands:
   /model <model>              switch model on the current provider
   /system [text]              show the system prompt, or replace it
   /cost                       tokens and dollars so far
+  /research <question>        research policies and web sources with citations
   /help                       this list
   /exit                       leave`;
 
@@ -173,7 +175,23 @@ async function main(): Promise<void> {
       if (line.trim().startsWith("/")) {
         let keepGoing = true;
         try {
-          keepGoing = runCommand(session, line);
+          if (line.trim().startsWith("/research")) {
+            const question = line.trim().slice("/research".length).trim();
+            if (!question) throw new Error("Usage: /research <question>");
+            process.stdout.write("workbot> ");
+            await research(question, session.provider(), {
+              step(message) {
+                process.stdout.write(`\n[${message}]\n`);
+              },
+              text(delta) {
+                process.stdout.write(delta);
+              },
+              spend(model, usage) {
+                session.record(model, usage);
+              },
+            });
+            process.stdout.write("\n");
+          } else keepGoing = runCommand(session, line);
         } catch (error) {
           console.log(`[error] ${describeError(error)}`);
         }
@@ -181,7 +199,15 @@ async function main(): Promise<void> {
       } else {
         process.stdout.write("workbot> ");
         try {
-          await session.send(line, (text) => process.stdout.write(text));
+          await session.send(
+            line,
+            (text) => process.stdout.write(text),
+            (call) => {
+              process.stdout.write(
+                `\n\x1b[2m[tool ${call.name} ${JSON.stringify(call.input)}${call.isError ? " failed" : ""}]\x1b[0m\n`,
+              );
+            },
+          );
           process.stdout.write("\n");
         } catch (error) {
           console.log(`\n[error] ${describeError(error)}`);

@@ -15,6 +15,7 @@ function sqlList(values: readonly string[]): string {
  * is safe to run on every start, against a new or an existing database.
  */
 export const SCHEMA: readonly string[] = [
+  `create table if not exists notes (id uuid primary key, text text not null, created_at timestamptz not null default now())`,
   `create table if not exists requests (
     id uuid primary key,
     title text not null,

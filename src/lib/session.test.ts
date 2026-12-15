@@ -20,9 +20,13 @@ function fakeProvider(
       },
     ],
     stream: vi.fn(
-      async (completion: Completion, onText: (text: string) => void) => {
+      async (
+        completion: Completion,
+        on: ((text: string) => void) | { text(delta: string): void },
+      ) => {
         calls.push(completion);
-        for (const word of reply.split(" ")) onText(word + " ");
+        for (const word of reply.split(" "))
+          (typeof on === "function" ? on : on.text)(word + " ");
         return usage;
       },
     ),
