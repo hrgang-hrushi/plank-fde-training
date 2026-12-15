@@ -240,3 +240,104 @@ describe("describeError", () => {
     expect(describeError(new Error("socket hang up"))).toBe("socket hang up");
   });
 });
+
+test("OpenAI returns function results by call_id and continues the loop", async () => {
+  const requests: Record<string, unknown>[] = [];
+  const fetcher = vi.fn<typeof fetch>(async (_url, init) => {
+    requests.push(JSON.parse(String(init?.body)));
+    return eventStream(
+      requests.length === 1
+        ? [
+            {
+              event: "response.completed",
+              data: {
+                type: "response.completed",
+                sequence_number: 0,
+                response: {
+                  id: "r1",
+                  object: "response",
+                  status: "completed",
+                  output: [
+                    {
+                      type: "function_call",
+                      id: "fc1",
+                      call_id: "call1",
+                      name: "double",
+                      arguments: '{"number":4}',
+                      status: "completed",
+                    },
+                  ],
+                  usage: {
+                    input_tokens: 10,
+                    output_tokens: 5,
+                    total_tokens: 15,
+                  },
+                },
+              },
+            },
+          ]
+        : [
+            {
+              event: "response.output_text.delta",
+              data: {
+                type: "response.output_text.delta",
+                sequence_number: 0,
+                item_id: "m1",
+                output_index: 0,
+                content_index: 0,
+                delta: "8",
+              },
+            },
+            {
+              event: "response.completed",
+              data: {
+                type: "response.completed",
+                sequence_number: 1,
+                response: {
+                  id: "r2",
+                  object: "response",
+                  status: "completed",
+                  output: [],
+                  usage: {
+                    input_tokens: 12,
+                    output_tokens: 2,
+                    total_tokens: 14,
+                  },
+                },
+              },
+            },
+          ],
+    );
+  });
+  const { tool } = await import("./tools");
+  const { z } = await import("zod");
+  const provider = openai({ apiKey: "test-key", fetch: fetcher });
+  const text: string[] = [];
+  const called: string[] = [];
+  const usage = await provider.stream(
+    {
+      ...COMPLETION,
+      model: "gpt-5.4-mini",
+      tools: [
+        tool(
+          "double",
+          "Double",
+          z.object({ number: z.number() }),
+          ({ number }) => number * 2,
+        ),
+      ],
+    },
+    {
+      text: (delta) => text.push(delta),
+      tool: (call) => called.push(call.name),
+    },
+  );
+  expect(text).toEqual(["8"]);
+  expect(called).toEqual(["double"]);
+  expect(usage).toEqual({ inputTokens: 22, outputTokens: 7 });
+  expect(requests[1].input).toEqual(
+    expect.arrayContaining([
+      { type: "function_call_output", call_id: "call1", output: "8" },
+    ]),
+  );
+});

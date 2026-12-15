@@ -30,6 +30,7 @@ const PUBLISHED = [
   "expenses",
   "parental-leave",
   "purchasing",
+  "refunds",
   "remote-work",
   "security",
   "time-off",

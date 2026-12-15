@@ -39,13 +39,19 @@ export type Cost = {
 
 export type Session = {
   /** Streams one reply. A turn that fails leaves the history as it was. */
-  send(text: string, onText: (text: string) => void): Promise<string>;
+  send(
+    text: string,
+    onText: (text: string) => void,
+    onTool?: (call: import("@/lib/tools").ToolCall) => void,
+  ): Promise<string>;
   /** Switches provider and model; the conversation carries on. */
   use(provider: Provider, model?: string): void;
   current(): { provider: ProviderName; model: string };
   system(): string;
   setSystem(text: string): void;
   cost(): Cost;
+  provider(): Provider;
+  record(model: string, usage: Usage): void;
 };
 
 const PER_MILLION = 1_000_000;
@@ -64,7 +70,7 @@ export function createSession(options: {
   const { settings } = options;
 
   return {
-    async send(text, onText) {
+    async send(text, onText, onTool) {
       const listed = findModel(provider, model);
       if (settings.temperature !== undefined && listed?.rejectsTemperature) {
         throw new Error(
@@ -77,15 +83,24 @@ export function createSession(options: {
       ];
       let reply = "";
       const usage = await provider.stream(
-        { model, system, messages, ...settings },
-        (chunk) => {
-          reply += chunk;
-          onText(chunk);
+        {
+          model,
+          system,
+          messages,
+          tools: (await import("@/lib/tools")).availableTools(),
+          ...settings,
+        },
+        {
+          text(chunk) {
+            reply += chunk;
+            onText(chunk);
+          },
+          tool: onTool,
         },
       );
       // Only a completed turn joins the history and the bill.
       history = [...messages, { role: "assistant", content: reply }];
-      turns = [...turns, { model, usage, price: listed?.price ?? null }];
+      this.record(model, usage);
       return reply;
     },
 
@@ -95,6 +110,13 @@ export function createSession(options: {
     },
 
     current: () => ({ provider: provider.name, model }),
+    provider: () => provider,
+    record(model, usage) {
+      turns = [
+        ...turns,
+        { model, usage, price: findModel(provider, model)?.price ?? null },
+      ];
+    },
     system: () => system,
     setSystem(text) {
       system = text;
