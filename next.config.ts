@@ -10,11 +10,6 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/policies/*": ["./content/policies/**/*"],
   },
-  async redirects() {
-    return [
-      { source: "/settings", destination: "/admin/settings", permanent: true },
-    ];
-  },
   turbopack: {
     rules: {
       "*.css": {
