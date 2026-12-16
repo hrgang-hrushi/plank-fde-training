@@ -92,3 +92,43 @@ export async function getPolicy(slug: string): Promise<Policy | null> {
   const policies = await loadPolicies();
   return policies.find((policy) => policy.slug === slug) ?? null;
 }
+
+const words = (text: string) =>
+  (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) =>
+    word.length > 4 ? word.replace(/([^s])s$/, "$1") : word,
+  );
+
+export async function searchPolicies(question: string) {
+  const common = new Set([
+    "a",
+    "an",
+    "the",
+    "can",
+    "i",
+    "to",
+    "of",
+    "for",
+    "is",
+    "it",
+    "what",
+    "how",
+    "do",
+    "does",
+    "and",
+    "in",
+  ]);
+  const terms = new Set(words(question).filter((word) => !common.has(word)));
+  return (await loadPolicies())
+    .map(({ slug, title, body }) => {
+      const titleWords = new Set(words(title));
+      const lines = body
+        .split("\n")
+        .filter((line) => words(line).some((word) => terms.has(word)));
+      const score =
+        lines.length +
+        [...terms].filter((word) => titleWords.has(word)).length * 3;
+      return { slug, title, lines, score };
+    })
+    .filter((hit) => hit.score > 0)
+    .sort((a, b) => b.score - a.score);
+}

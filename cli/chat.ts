@@ -1,6 +1,10 @@
 // WorkBot in the terminal: `pnpm chat [--provider anthropic|openai]
 // [--model id] [--effort low|medium|high] [--temperature 0-1]
 // [--max-tokens n]`. Type /help in the chat for its commands.
+import { createAnthropic } from "@ai-sdk/anthropic";
+import { createOpenAI } from "@ai-sdk/openai";
+import { config } from "@/lib/config";
+import { investigate } from "@/lib/investigate";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import {
@@ -23,6 +27,7 @@ const HELP = `Commands:
   /model <model>              switch model on the current provider
   /system [text]              show the system prompt, or replace it
   /cost                       tokens and dollars so far
+  /investigate <question>     investigate a ticket and cite policy evidence
   /research <question>        research policies and web sources with citations
   /help                       this list
   /exit                       leave`;
@@ -143,7 +148,40 @@ function runCommand(session: Session, line: string): boolean {
   return true;
 }
 
+async function runInvestigation(
+  question: string,
+  selection?: ReturnType<Session["current"]>,
+  session?: Session,
+) {
+  if (!question) throw new Error("Usage: /investigate <question>");
+  const model =
+    selection?.provider === "anthropic" && config.anthropicApiKey
+      ? createAnthropic({ apiKey: config.anthropicApiKey })(selection.model)
+      : selection?.provider === "openai" && config.openaiApiKey
+        ? createOpenAI({ apiKey: config.openaiApiKey })(selection.model)
+        : undefined;
+  const result = await investigate(question, {
+    model,
+    on: {
+      thought: (text) => console.log(text),
+      tool: (call) =>
+        console.log(
+          call.name,
+          JSON.stringify(call.input),
+          call.isError ? "failed:" : "→",
+          JSON.stringify(call.result),
+        ),
+    },
+  });
+  if (model && selection) session?.record(selection.model, result.usage);
+  console.log(result.report);
+}
+
 async function main(): Promise<void> {
+  if (process.argv[2] === "/investigate") {
+    await runInvestigation(process.argv.slice(3).join(" ").trim());
+    return;
+  }
   const flags = readFlags();
   const session = createSession({
     provider: getProvider(flags.provider),
@@ -175,7 +213,13 @@ async function main(): Promise<void> {
       if (line.trim().startsWith("/")) {
         let keepGoing = true;
         try {
-          if (line.trim().startsWith("/research")) {
+          if (/^\/investigate(?:\s|$)/.test(line.trim())) {
+            await runInvestigation(
+              line.trim().slice("/investigate".length).trim(),
+              session.current(),
+              session,
+            );
+          } else if (line.trim().startsWith("/research")) {
             const question = line.trim().slice("/research".length).trim();
             if (!question) throw new Error("Usage: /research <question>");
             process.stdout.write("workbot> ");
