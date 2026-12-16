@@ -5,3 +5,9 @@
  */
 export const VISITOR_COOKIE = "workbot_visitor";
 export const VISITOR_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
+
+/** Anonymous browser identity for the current request. API callers may have none. */
+export async function visitorId(): Promise<string | undefined> {
+  const { cookies } = await import("next/headers");
+  return (await cookies()).get(VISITOR_COOKIE)?.value;
+}

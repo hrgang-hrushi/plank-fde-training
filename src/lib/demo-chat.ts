@@ -4,6 +4,7 @@ import {
   type UIMessage,
 } from "ai";
 import { loadPolicies } from "@/lib/policies";
+import { extractMemoriesLocally, type MemoryFact } from "@/lib/memory";
 import { availableTools, runTool } from "@/lib/tools";
 
 function expression(text: string): string | null {
@@ -19,7 +20,10 @@ function expression(text: string): string | null {
   return arithmetic?.[1] ?? null;
 }
 
-export function demoChatResponse(messages: UIMessage[]): Response {
+export function demoChatResponse(
+  messages: UIMessage[],
+  options: { memories?: MemoryFact[]; summary?: string } = {},
+): Response {
   const question =
     messages
       .at(-1)
@@ -68,9 +72,32 @@ export function demoChatResponse(messages: UIMessage[]): Response {
         answer = policy
           ? `A support agent can issue a refund of up to **$200** without approval. Refunds over $200 need the Support manager's approval. [Refunds policy](/policies/refunds).`
           : "I couldn't find the refunds policy.";
-      } else {
+      } else if (
+        /\b(?:what do you remember|what do you know about me)\b/i.test(question)
+      ) {
+        answer = options.memories?.length
+          ? `You told me: ${options.memories.map((memory) => memory.text).join(" ")}`
+          : "I don't have any saved facts about you yet.";
+      } else if (
+        extractMemoriesLocally(question, options.memories ?? []).length
+      ) {
         answer =
-          "This no-cost demo can calculate arithmetic and answer the refunds approval question. OpenAI or Anthropic chat is available only when an API key is configured.";
+          "Got it. I'll remember that for our next conversation. You can review or forget it in Settings.";
+      } else if (
+        /\b(?:first|earlier)\b/i.test(question) &&
+        messages.length > 1
+      ) {
+        const first = messages[0].parts
+          .filter((part) => part.type === "text")
+          .map((part) => part.text)
+          .join(" ");
+        answer = `You started by saying: ${first.slice(0, 300)}${options.summary ? ` Earlier context: ${options.summary}` : ""}`;
+      } else {
+        answer = options.memories?.some((memory) =>
+          /prefers (?:short|brief|concise) answers/i.test(memory.text),
+        )
+          ? "I can calculate arithmetic and answer the refunds policy question."
+          : "This no-cost demo can calculate arithmetic and answer the refunds approval question. You can also tell me your team, systems, cases, and answer preference; I'll remember them across conversations.";
       }
       const id = crypto.randomUUID();
       writer.write({ type: "text-start", id });

@@ -126,7 +126,8 @@ export function Chat({
           )}
         </div>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          No-cost demo: simple calculations and refund policy answers.
+          No-cost demo: calculations, refund policy, and remembered preferences.
+          Review saved facts in Settings.
         </p>
         <p className="mt-1 text-center text-xs text-muted-foreground">
           Enter to send · Shift+Enter for a new line

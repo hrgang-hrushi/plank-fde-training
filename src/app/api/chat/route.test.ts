@@ -28,6 +28,8 @@ const mockModel = new MockLanguageModelV4({
   },
 });
 vi.mock("@/lib/config", () => ({ config: { chatProvider: "anthropic" } }));
+vi.mock("next/server", () => ({ connection: async () => {}, after: () => {} }));
+vi.mock("@/lib/visitor", () => ({ visitorId: async () => undefined }));
 vi.mock("@/lib/chat", async () => {
   const actual =
     await vi.importActual<typeof import("@/lib/chat")>("@/lib/chat");
