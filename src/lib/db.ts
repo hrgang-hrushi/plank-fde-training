@@ -60,6 +60,10 @@ async function openPostgres(
     // would race on CREATE TABLE IF NOT EXISTS. The transaction-scoped lock
     // makes them take turns; each later one finds the schema in place.
     await sql.begin(async (tx) => {
+      // A serverless function can be frozen between schema statements. Release
+      // its transaction lock instead of blocking every new instance forever.
+      await tx.unsafe("set local idle_in_transaction_session_timeout = '15s'");
+      await tx.unsafe("set local lock_timeout = '10s'");
       await tx.unsafe("select pg_advisory_xact_lock($1)", [SCHEMA_LOCK_ID]);
       for (const statement of SCHEMA) await tx.unsafe(statement);
     });
