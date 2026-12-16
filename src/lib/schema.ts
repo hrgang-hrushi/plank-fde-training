@@ -31,4 +31,11 @@ export const SCHEMA: readonly string[] = [
   // WB-16. Added after the table shipped, so existing databases get it too.
   `alter table requests add column if not exists assignee text
     check (assignee is null or char_length(assignee) between 1 and ${ASSIGNEE_MAX})`,
+  `create table if not exists memories (
+    visitor text not null,
+    kind text not null check (kind in ('preference', 'entity', 'case')),
+    text text not null,
+    created_at timestamptz not null default now(),
+    unique (visitor, text)
+  )`,
 ];

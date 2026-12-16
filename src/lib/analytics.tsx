@@ -1,9 +1,8 @@
-import { cookies } from "next/headers";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
 import { config } from "@/lib/config";
 import type { Priority, Status, Team } from "@/lib/requests/schema";
-import { VISITOR_COOKIE } from "@/lib/visitor";
+import { visitorId } from "@/lib/visitor";
 
 /**
  * The intake funnel, in order. Names are snake_case; properties name records
@@ -100,7 +99,7 @@ export async function track<E extends EventName>(
   // the visitor may never open, never gets past this line, so it is never
   // counted as a view.
   await connection();
-  const visitor = (await cookies()).get(VISITOR_COOKIE)?.value ?? ANONYMOUS;
+  const visitor = (await visitorId()) ?? ANONYMOUS;
   after(() => sendEvent(posthog, event, visitor, properties));
 }
 

@@ -4,10 +4,20 @@ import {
   stepCountIs,
   streamText,
 } from "ai";
+import { after, connection } from "next/server";
 import { config } from "@/lib/config";
+import { compact } from "@/lib/context";
 import { demoChatResponse } from "@/lib/demo-chat";
 import { chatModel, chatTools } from "@/lib/chat";
+import {
+  extractMemories,
+  extractMemoriesLocally,
+  listMemories,
+  memoryNote,
+  remember,
+} from "@/lib/memory";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
+import { visitorId } from "@/lib/visitor";
 import { ChatBody } from "./types";
 
 export const maxDuration = 60;
@@ -62,14 +72,80 @@ export async function POST(request: Request): Promise<Response> {
       },
       { status: 400 },
     );
-  if (!config.chatProvider) return demoChatResponse(validated.data);
+  await connection();
+  const visitor = await visitorId();
+  const memories = visitor ? await listMemories(visitor) : [];
+  const note = memoryNote(memories);
+  const question =
+    validated.data
+      .at(-1)
+      ?.parts.filter((part) => part.type === "text")
+      .map((part) => part.text)
+      .join(" ") ?? "";
+  const budget = Math.max(
+    500,
+    4_000 - Math.ceil((SYSTEM_PROMPT.length + note.length) / 4) - 1_024,
+  );
+  const context = await compact(
+    validated.data,
+    budget,
+    config.chatProvider ? chatModel("small") : undefined,
+  );
+  const system = [
+    SYSTEM_PROMPT,
+    note,
+    context.summary && `Earlier in this conversation: ${context.summary}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  if (!config.chatProvider) {
+    if (visitor && question) {
+      const facts = extractMemoriesLocally(question, memories);
+      if (facts.length) after(() => remember(visitor, facts));
+    }
+    return demoChatResponse(context.kept, {
+      memories,
+      summary: context.summary,
+    });
+  }
+  let finish!: (answer: string | null) => void;
+  const finished = new Promise<string | null>((resolve) => {
+    finish = resolve;
+  });
+  if (visitor && question) {
+    after(async () => {
+      const answer = await finished;
+      if (!answer) return;
+      try {
+        const facts = await extractMemories(
+          chatModel("small"),
+          { user: question, assistant: answer },
+          memories,
+        );
+        await remember(visitor, facts);
+      } catch (error) {
+        console.error("[memory] extraction failed", error);
+      }
+    });
+  }
   const result = streamText({
     model: await chatModel(),
-    system: SYSTEM_PROMPT,
-    messages: await convertToModelMessages(validated.data),
+    system,
+    messages: await convertToModelMessages(context.kept),
     tools,
     stopWhen: stepCountIs(8),
     maxOutputTokens: 1024,
   });
-  return result.toUIMessageStreamResponse();
+  return result.toUIMessageStreamResponse({
+    onEnd({ responseMessage, outcome }) {
+      finish(
+        outcome.status === "completed"
+          ? responseMessage.parts
+              .filter((part) => part.type === "text")
+              .map((part) => part.text)
+              .join(" ")
+          : null,
+      );
+    },
+  });
 }
