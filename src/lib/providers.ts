@@ -293,3 +293,9 @@ export function describeError(error: unknown): string {
   }
   return error instanceof Error ? error.message : String(error);
 }
+
+export function priceOf(modelId: string): Model["price"] | undefined {
+  return [...ANTHROPIC_MODELS, ...OPENAI_MODELS].find(
+    (model) => model.id === modelId,
+  )?.price;
+}
