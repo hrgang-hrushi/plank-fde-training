@@ -1,0 +1,18 @@
+[
+  {
+    "id": "training",
+    "cacheSeconds": 300,
+    "rules": [
+      "when title contains \"invoice\" then team finance",
+      "when title contains \"refund\" then team support"
+    ]
+  },
+  {
+    "id": "warehouse",
+    "cacheSeconds": 60,
+    "rules": [
+      "when title contains \"supplier\" then team finance",
+      "when title contains \"delivery\" then team support"
+    ]
+  }
+]

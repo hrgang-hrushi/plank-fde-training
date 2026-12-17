@@ -1,3 +1,4 @@
+import { workspaceOf } from "@/lib/workspace-config";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { cachedRecords, mapGithub, syncRecord } from "@/lib/unified";
@@ -6,7 +7,15 @@ async function run() {
   const [command, path, workspace = "training"] = process.argv.slice(2);
   if (command === "read") {
     console.log(
-      JSON.stringify(await cachedRecords(workspace, "ticket", 300), null, 2),
+      JSON.stringify(
+        await cachedRecords(
+          workspace,
+          "ticket",
+          workspaceOf(workspace).cacheSeconds,
+        ),
+        null,
+        2,
+      ),
     );
     return;
   }
