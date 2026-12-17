@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
+  { href: "/admin/prompts", label: "Monitoring" },
   { href: "/admin/inbox", label: "Inbox" },
   { href: "/admin", label: "Overview" },
   { href: "/admin/settings", label: "Settings" },
@@ -15,7 +16,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Admin" className="flex gap-1 md:flex-col">
+    <nav aria-label="Admin" className="flex flex-wrap gap-1 md:flex-col">
       {LINKS.map(({ href, label }) => {
         const isCurrent = pathname === href;
         return (

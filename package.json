@@ -19,7 +19,8 @@
     "browse": "tsx cli/browse.ts",
     "video": "tsx cli/video.ts",
     "extract": "tsx cli/extract.ts",
-    "extract:eval": "tsx cli/extract-eval.ts"
+    "extract:eval": "tsx cli/extract-eval.ts",
+    "eval": "tsx cli/eval.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",

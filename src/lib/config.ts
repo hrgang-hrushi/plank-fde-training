@@ -1,6 +1,10 @@
 // The only module that reads process.env. Everything else imports from here.
 // `||` (not `??`) so an empty variable falls back too.
 export const config = {
+  alertDaily: Number(process.env.ALERT_DAILY_DOLLARS || 5),
+  promptAdmin: process.env.PROMPT_ADMIN_KEY,
+  inputRate: process.env.INPUT_USD_PER_MILLION,
+  outputRate: process.env.OUTPUT_USD_PER_MILLION,
   inngestEvent: process.env.INNGEST_EVENT_KEY,
   inngestSigning: process.env.INNGEST_SIGNING_KEY,
   environment: process.env.VERCEL_ENV || "development",
