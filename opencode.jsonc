@@ -1,0 +1,55 @@
+{
+  "instructions": [
+    "brain/README.md",
+    "site/AGENTS.md",
+    "content/knowledge/AGENTS.md",
+    "src/app/api/AGENTS.md"
+  ],
+  "mcp": {
+    "linear": {
+      "type": "remote",
+      "url": "https://mcp.linear.app/mcp"
+    },
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "figma": {
+      "type": "remote",
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "workbot-database": {
+      "type": "local",
+      "command": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "--env-file-if-exists=.env.local",
+        "mcp/database.ts"
+      ]
+    },
+    "workbot-posthog": {
+      "type": "local",
+      "command": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "--env-file-if-exists=.env.local",
+        "mcp/posthog.ts"
+      ]
+    }
+  },
+  "permission": {
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.local": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      "pnpm check": "allow",
+      "git status*": "allow",
+      "rm -rf*": "deny"
+    }
+  }
+}

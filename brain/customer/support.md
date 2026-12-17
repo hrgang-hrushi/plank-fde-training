@@ -1,0 +1,1 @@
+The support pilot in docs/design/brief-a.md targets 10,000 daily tickets. This is a hypothetical customer. Measure 72-hour reopens alongside response time. Route exceptions to people and preserve the order service as the source of truth.

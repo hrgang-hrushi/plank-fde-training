@@ -1,0 +1,19 @@
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[mcp_servers.linear]
+url = "https://mcp.linear.app/mcp"
+
+[mcp_servers.github]
+url = "https://api.githubcopilot.com/mcp/"
+
+[mcp_servers.figma]
+url = "https://mcp.figma.com/mcp"
+
+[mcp_servers.workbot-database]
+command = "pnpm"
+args = ["exec","tsx","--env-file-if-exists=.env.local","mcp/database.ts"]
+
+[mcp_servers.workbot-posthog]
+command = "pnpm"
+args = ["exec","tsx","--env-file-if-exists=.env.local","mcp/posthog.ts"]

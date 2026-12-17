@@ -1,0 +1,1 @@
+Employees use /chat, /voice and /requests/new for policy help and intake. Operators use /admin/inbox for review and /admin/prompts for traces. Developers use the CLI for controlled experiments. Requests are public training data. WorkBot cannot authorize payments. See docs/architecture.md.

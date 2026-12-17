@@ -11,5 +11,9 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "allow": ["Bash(pnpm check)", "Bash(git status)", "Bash(git diff)"],
+    "deny": ["Read(./.env.local)", "Read(./.env)", "Bash(rm -rf:*)"]
   }
 }
