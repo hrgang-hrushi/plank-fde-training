@@ -1,0 +1,167 @@
+[
+  {
+    "name": "langgraph",
+    "question": "What is the refund approval limit?",
+    "report": "Approval limit\n\nA support agent may issue a customer refund of up to **$200** without approval. For a refund over **$200**, get approval from the Support manager before issuing it.\n\nSource: policies/refunds",
+    "ms": 1251,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "langgraph",
+    "question": "What equipment is in the starter kit?",
+    "report": "Your starter kit\n\nEvery new joiner gets a laptop, a monitor, a keyboard, a mouse and a headset. The kit is ready on your first day.\n\nSource: policies/equipment",
+    "ms": 6,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "langgraph",
+    "question": "When should I book travel?",
+    "report": "Booking\n\nBook all flights, trains and hotels through the company travel portal at least **14 days** before you leave. Trips booked later need your manager's approval.\n\nSource: policies/travel",
+    "ms": 4,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "langgraph",
+    "question": "What is the expenses limit for client meals?",
+    "report": "What you can claim\n\nYou can claim reasonable costs you pay yourself while doing your job, including:\n\n- Client meals, up to **$75 per person**.\n- Books, courses and conference tickets your manager has approved.\n- Software subscriptions you need for work, when there is no company licence.\n\nYou cannot claim personal entertainment, fines, or alcohol outside a client meal.\n\nSource: policies/expenses",
+    "ms": 4,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "langgraph",
+    "question": "How much holiday time off is available?",
+    "report": "Holiday\n\nYou get **25 days** of paid holiday a year, plus public holidays. Up to 5 unused days carry over into the next year.\n\nBook holiday at least **two weeks** ahead, and agree it with your manager before you book travel.\n\nSource: policies/time-off",
+    "ms": 3,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "claude",
+    "question": "What is the refund approval limit?",
+    "report": "Approval limit\n\nA support agent may issue a customer refund of up to **$200** without approval. For a refund over **$200**, get approval from the Support manager before issuing it.\n\nSource: policies/refunds",
+    "ms": 29,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "claude",
+    "question": "What equipment is in the starter kit?",
+    "report": "Your starter kit\n\nEvery new joiner gets a laptop, a monitor, a keyboard, a mouse and a headset. The kit is ready on your first day.\n\nSource: policies/equipment",
+    "ms": 4,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "claude",
+    "question": "When should I book travel?",
+    "report": "Booking\n\nBook all flights, trains and hotels through the company travel portal at least **14 days** before you leave. Trips booked later need your manager's approval.\n\nSource: policies/travel",
+    "ms": 6,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "claude",
+    "question": "What is the expenses limit for client meals?",
+    "report": "What you can claim\n\nYou can claim reasonable costs you pay yourself while doing your job, including:\n\n- Client meals, up to **$75 per person**.\n- Books, courses and conference tickets your manager has approved.\n- Software subscriptions you need for work, when there is no company licence.\n\nYou cannot claim personal entertainment, fines, or alcohol outside a client meal.\n\nSource: policies/expenses",
+    "ms": 3,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "claude",
+    "question": "How much holiday time off is available?",
+    "report": "Holiday\n\nYou get **25 days** of paid holiday a year, plus public holidays. Up to 5 unused days carry over into the next year.\n\nBook holiday at least **two weeks** ahead, and agree it with your manager before you book travel.\n\nSource: policies/time-off",
+    "ms": 2,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "openai",
+    "question": "What is the refund approval limit?",
+    "report": "Approval limit\n\nA support agent may issue a customer refund of up to **$200** without approval. For a refund over **$200**, get approval from the Support manager before issuing it.\n\nSource: policies/refunds",
+    "ms": 8,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "openai",
+    "question": "What equipment is in the starter kit?",
+    "report": "Your starter kit\n\nEvery new joiner gets a laptop, a monitor, a keyboard, a mouse and a headset. The kit is ready on your first day.\n\nSource: policies/equipment",
+    "ms": 2,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "openai",
+    "question": "When should I book travel?",
+    "report": "Booking\n\nBook all flights, trains and hotels through the company travel portal at least **14 days** before you leave. Trips booked later need your manager's approval.\n\nSource: policies/travel",
+    "ms": 2,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "openai",
+    "question": "What is the expenses limit for client meals?",
+    "report": "What you can claim\n\nYou can claim reasonable costs you pay yourself while doing your job, including:\n\n- Client meals, up to **$75 per person**.\n- Books, courses and conference tickets your manager has approved.\n- Software subscriptions you need for work, when there is no company licence.\n\nYou cannot claim personal entertainment, fines, or alcohol outside a client meal.\n\nSource: policies/expenses",
+    "ms": 2,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  },
+  {
+    "name": "openai",
+    "question": "How much holiday time off is available?",
+    "report": "Holiday\n\nYou get **25 days** of paid holiday a year, plus public holidays. Up to 5 unused days carry over into the next year.\n\nBook holiday at least **two weeks** ahead, and agree it with your manager before you book travel.\n\nSource: policies/time-off",
+    "ms": 1,
+    "calls": 4,
+    "steps": ["web_search", "read_url", "save_finding", "write_report"],
+    "tokens": 0,
+    "dollars": 0,
+    "ok": true
+  }
+]

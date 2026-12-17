@@ -11,3 +11,5 @@
 - D9. Trace usage without message text (src/lib/tracing.ts).
 - D10. Keep model access opt-in and the default chat local (src/lib/demo-chat.ts).
 - D11. Derive CLI settings from shared sources and check drift (scripts/sync-commands.mjs).
+
+- D12. Prefer LangGraph for interrupted policy research. The checkpoint exposes saved evidence and conditional edges make the stop rule explicit. Use the simpler local handlers for single-step chat.
