@@ -1,11 +1,11 @@
 ---
-description: "Review a pull request or the current branch with 3 parallel reviewers (bugs, performance, security) and merge their findings into one review."
+description: "Review a pull request or the current branch with 4 parallel reviewers (bugs, performance, security, acceptance) and merge their findings into one review."
 ---
 
-Review with the 3 reviewer subagents running in parallel.
+Review with the 4 reviewer subagents running in parallel.
 
 1. Choose the diff command. If `$ARGUMENTS` is a pull request number, it is `gh pr diff $ARGUMENTS`. If `$ARGUMENTS` is empty, it is `git diff main...HEAD`. Do not read the diff yourself.
-2. In one message, start these 3 subagents in parallel: `bug-hunter`, `performance-reviewer` and `security-reviewer`. Tell each one: "Review the diff printed by `<diff command>`. Run it yourself." Add nothing else.
+2. In one message, start these 4 subagents in parallel: `bug-hunter`, `performance-reviewer`, `security-reviewer` and `brief-reviewer`. Tell each one: "Review the diff printed by `<diff command>`. Run it yourself." Add nothing else.
 3. When all 3 have returned, write one review:
    - A one-line title naming what was reviewed (the pull request number, or the branch).
    - Findings grouped under `### Critical`, `### High`, `### Medium` and `### Low`, leaving out empty groups. Each finding is one bullet: `**[reviewer]** path:line: problem. Fix: ...`
