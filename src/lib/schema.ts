@@ -59,4 +59,6 @@ export const SCHEMA: readonly string[] = [
   `create index if not exists reports_latest_idx on reports(request_id, created_at desc, seq desc)`,
   `create table if not exists recordings(id uuid primary key, request_id uuid not null references requests(id) on delete cascade, name text not null, seconds float not null, scenes jsonb not null, summary text not null,created_at timestamptz default now())`,
   `create table if not exists documents(request_id uuid primary key references requests(id) on delete cascade,name text not null,record jsonb not null,created_at timestamptz default now())`,
+  `create table if not exists inbox(id uuid primary key,owner text not null,name text not null,source text not null,record jsonb,status text not null default 'received',updated timestamptz not null default now())`,
+  `create table if not exists notifications(ref text primary key,owner text not null,message text not null,created_at timestamptz default now())`,
 ];
