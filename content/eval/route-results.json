@@ -1,0 +1,56 @@
+[
+  {
+    "model": "qwen3.5:4b",
+    "task": "chat",
+    "correct": 10,
+    "total": 12,
+    "p95ms": 1543,
+    "tokens": 739,
+    "dollars": 0
+  },
+  {
+    "model": "qwen3.5:4b",
+    "task": "triage",
+    "correct": 19,
+    "total": 30,
+    "p95ms": 383,
+    "tokens": 1370,
+    "dollars": 0
+  },
+  {
+    "model": "qwen3.5:4b",
+    "task": "extract",
+    "correct": 14,
+    "total": 18,
+    "p95ms": 602,
+    "tokens": 1347,
+    "dollars": 0
+  },
+  {
+    "model": "llama3.1:8b",
+    "task": "chat",
+    "correct": 6,
+    "total": 12,
+    "p95ms": 4160,
+    "tokens": 733,
+    "dollars": 0
+  },
+  {
+    "model": "llama3.1:8b",
+    "task": "triage",
+    "correct": 13,
+    "total": 30,
+    "p95ms": 302,
+    "tokens": 1338,
+    "dollars": 0
+  },
+  {
+    "model": "llama3.1:8b",
+    "task": "extract",
+    "correct": 15,
+    "total": 18,
+    "p95ms": 377,
+    "tokens": 1269,
+    "dollars": 0
+  }
+]

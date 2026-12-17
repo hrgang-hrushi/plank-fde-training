@@ -13,3 +13,5 @@
 - D11. Derive CLI settings from shared sources and check drift (scripts/sync-commands.mjs).
 
 - D12. Prefer LangGraph for interrupted policy research. The checkpoint exposes saved evidence and conditional edges make the stop rule explicit. Use the simpler local handlers for single-step chat.
+
+- D13. Keep local rules as the default. Provider fallback must be explicitly configured and may only switch before a stream opens. See docs/routing.md.

@@ -98,8 +98,10 @@ export async function POST(request: Request): Promise<Response> {
   const context = await compact(
     validated.data,
     budget,
-    config.chatProvider ? chatModel("small") : undefined,
-  );
+    config.chatProvider
+      ? chatModel("summarize", tenant, prompt.version)
+      : undefined,
+  ).catch(() => compact(validated.data, budget));
   const system = [
     prompt.body,
     note,
@@ -140,7 +142,7 @@ export async function POST(request: Request): Promise<Response> {
       if (!answer) return;
       try {
         const facts = await extractMemories(
-          chatModel("small"),
+          chatModel("extract", tenant, prompt.version),
           { user: question, assistant: answer },
           memories,
         );
@@ -151,7 +153,8 @@ export async function POST(request: Request): Promise<Response> {
     });
   }
   const result = streamText({
-    model: chatModel("default", tenant, prompt.version),
+    maxRetries: 0,
+    model: chatModel("chat", tenant, prompt.version),
     system,
     messages: await convertToModelMessages(context.kept),
     tools,
@@ -159,6 +162,8 @@ export async function POST(request: Request): Promise<Response> {
     maxOutputTokens: 1024,
   });
   return result.toUIMessageStreamResponse({
+    onError: () =>
+      "WorkBot cannot reach its model right now. Try again in a minute.",
     onEnd({ responseMessage, outcome }) {
       finish(
         outcome.status === "completed"
