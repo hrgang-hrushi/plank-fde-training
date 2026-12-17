@@ -1,0 +1,42 @@
+name: Quality gate
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 4 * * *"
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: "memory://"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Confirm a broken refusal fails even above the mean threshold
+        run: |
+          if pnpm eval --task chat --smoke --negative --gate > control.log 2>&1; then
+            echo "Negative control unexpectedly passed"
+            exit 1
+          fi
+          grep '"hard":1,"pass":false' control.log
+      - name: Evaluate local production routes
+        run: |
+          set -o pipefail
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            pnpm eval --smoke --gate --record | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            pnpm eval --runs 3 --gate --record | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation-results
+          path: content/eval/runs.json

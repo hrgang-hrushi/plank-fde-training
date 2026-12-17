@@ -24,7 +24,8 @@
     "sync:commands": "node scripts/sync-commands.mjs",
     "fleet": "tsx cli/fleet.ts",
     "frameworks": "tsx cli/frameworks.ts",
-    "routes": "tsx cli/routes.ts"
+    "routes": "tsx cli/routes.ts",
+    "eval:calibrate": "tsx cli/eval-calibrate.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",

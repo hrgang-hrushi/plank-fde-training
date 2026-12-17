@@ -1,0 +1,62 @@
+[
+  [
+    "invoice",
+    "Invoice no.: P-32\nVendor: Harbor\nTotal: $1,200.50",
+    { "number": "P-32", "total": 1200.5 }
+  ],
+  [
+    "invoice",
+    "Invoice ID: Z11\nTax: 7.50\nTotal: 107.50",
+    { "tax": 7.5, "total": 107.5 }
+  ],
+  [
+    "invoice",
+    "Invoice: G-22\nDue date: 2026-02-29\nCurrency: EUR",
+    { "dueDate": null, "currency": "EUR" }
+  ],
+  [
+    "email",
+    "From: ava@example.test\nSubject: Broken desk\nBlocked until replacement",
+    { "intent": "complaint", "urgency": "high" }
+  ],
+  [
+    "email",
+    "From: dean@example.test\nTo: ops@example.test\nCould you confirm receipt?",
+    { "intent": "request" }
+  ],
+  [
+    "email",
+    "From: sam@example.test\nSubject: New opening hours",
+    { "intent": "information" }
+  ],
+  [
+    "job",
+    "Job title: Porter\nWorkplace: Onsite\nCompany: Harbor",
+    { "title": "Porter", "workplace": "onsite" }
+  ],
+  [
+    "job",
+    "Position: Scheduler\nSalary range: USD 30 per hour",
+    { "salaryRange": "USD 30 per hour" }
+  ],
+  [
+    "job",
+    "Position: Analyst\nLocation: Boston\nWorkplace: remote",
+    { "location": "Boston", "workplace": "remote" }
+  ],
+  [
+    "letter",
+    "Letter\nFrom: Team\nTo: Board\nSubject: Reports",
+    { "from": "Team", "subject": "Reports" }
+  ],
+  [
+    "letter",
+    "Date: 2028-02-29\nRequested: Recycle badge",
+    { "date": "2028-02-29", "requested": "Recycle badge" }
+  ],
+  [
+    "letter",
+    "Summary: Archive closure\nSubject: Records",
+    { "summary": "Archive closure" }
+  ]
+]
