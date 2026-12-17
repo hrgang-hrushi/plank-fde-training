@@ -15,3 +15,5 @@
 - D12. Prefer LangGraph for interrupted policy research. The checkpoint exposes saved evidence and conditional edges make the stop rule explicit. Use the simpler local handlers for single-step chat.
 
 - D13. Keep local rules as the default. Provider fallback must be explicitly configured and may only switch before a stream opens. See docs/routing.md.
+
+- D14. Gate releases on task scores and mandatory safety and tool checks. Use a separate local judge for diagnostics. Do not infer human agreement from model grades. This supersedes the optional judge route in D13 for CI.
