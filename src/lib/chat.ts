@@ -5,21 +5,22 @@ import { config } from "@/lib/config";
 import { customerSections, knowledgeTools } from "@/lib/retrieval-tools";
 import { availableTools } from "@/lib/tools";
 
-/** Paid providers are opt-in; the default web chat uses local demo rules. */
-function providerModel(size: "default" | "small" = "default") {
-  if (config.chatProvider === "anthropic" && config.anthropicApiKey)
-    return createAnthropic({ apiKey: config.anthropicApiKey })(
-      size === "small"
-        ? "claude-haiku-5-5"
-        : (config.chatModel ?? "claude-haiku-5-5"),
-    );
-  if (config.chatProvider === "openai" && config.openaiApiKey)
-    return createOpenAI({ apiKey: config.openaiApiKey })(
-      size === "small" ? "gpt-5.4-nano" : (config.chatModel ?? "gpt-5.4-mini"),
-    );
-  throw new Error("A chat provider has not been configured.");
+import { chain, table, type Task, type Target } from "./routing";
+import { query } from "./db";
+function providerModel(target: Target, task: Task) {
+  const [provider, size] = target.split("/") as [
+    "anthropic" | "openai",
+    "small" | "large",
+  ];
+  const id =
+    (task === "chat" && !config.routes && config.chatModel) ||
+    config.modelIds[provider][size];
+  if (provider === "anthropic" && config.anthropicApiKey)
+    return createAnthropic({ apiKey: config.anthropicApiKey })(id);
+  if (provider === "openai" && config.openaiApiKey)
+    return createOpenAI({ apiKey: config.openaiApiKey })(id);
+  throw Error("Missing credentials for " + provider);
 }
-
 export function chatTools() {
   return Object.fromEntries(
     [
@@ -41,11 +42,28 @@ export function chatTools() {
 import { wrapLanguageModel } from "ai";
 import { trace } from "./tracing";
 export function chatModel(
-  size: "small" | "default" = "default",
+  task: Task = "chat",
   tenant = "background",
   version = 0,
 ) {
-  const model = providerModel(size);
+  return chain(
+    table[task].map((target) =>
+      traced(providerModel(target, task), tenant, version),
+    ),
+    config.outage,
+    async (from, to) => {
+      await query(
+        "insert into failovers(task,previous,replacement) values($1,$2,$3)",
+        [task, from, to],
+      ).catch(() => console.error("Failover log unavailable"));
+    },
+  );
+}
+function traced(
+  model: ReturnType<typeof providerModel>,
+  tenant: string,
+  version: number,
+) {
   return wrapLanguageModel({
     model,
     middleware: {

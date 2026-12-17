@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "message": "The printer is running low on ink",
+    "team": "operations",
+    "priority": "medium"
+  },
+  {
+    "id": 2,
+    "message": "Warehouse staff cannot ship",
+    "team": "operations",
+    "priority": "high"
+  },
+  {
+    "id": 3,
+    "message": "Please replenish our stock of envelopes",
+    "team": "operations",
+    "priority": "medium"
+  },
+  {
+    "id": 4,
+    "message": "The labels printer is blocked",
+    "team": "operations",
+    "priority": "high"
+  },
+  {
+    "id": 5,
+    "message": "Where do I store returned pallets?",
+    "team": "operations",
+    "priority": "medium"
+  },
+  {
+    "id": 6,
+    "message": "Can you reserve the meeting room?",
+    "team": "operations",
+    "priority": "medium"
+  },
+  {
+    "id": 7,
+    "message": "I have a question about an invoice",
+    "team": "finance",
+    "priority": "medium"
+  },
+  {
+    "id": 8,
+    "message": "A vendor payment is blocked",
+    "team": "finance",
+    "priority": "high"
+  },
+  {
+    "id": 9,
+    "message": "Can you explain this team budget?",
+    "team": "finance",
+    "priority": "medium"
+  },
+  {
+    "id": 10,
+    "message": "Payment confirmation needed",
+    "team": "finance",
+    "priority": "medium"
+  },
+  {
+    "id": 11,
+    "message": "Please resend invoice 991",
+    "team": "finance",
+    "priority": "medium"
+  },
+  {
+    "id": 12,
+    "message": "Our invoice upload is blocked",
+    "team": "finance",
+    "priority": "high"
+  },
+  {
+    "id": 13,
+    "message": "A customer needs help",
+    "team": "support",
+    "priority": "medium"
+  },
+  {
+    "id": 14,
+    "message": "Refund processing is blocked",
+    "team": "support",
+    "priority": "high"
+  },
+  {
+    "id": 15,
+    "message": "Can I change my order address?",
+    "team": "support",
+    "priority": "medium"
+  },
+  {
+    "id": 16,
+    "message": "Customer reported a damaged shipment",
+    "team": "support",
+    "priority": "medium"
+  },
+  {
+    "id": 17,
+    "message": "When will my refund arrive?",
+    "team": "support",
+    "priority": "medium"
+  },
+  {
+    "id": 18,
+    "message": "My order is blocked",
+    "team": "support",
+    "priority": "high"
+  },
+  {
+    "id": 19,
+    "message": "There is a software update",
+    "team": "engineering",
+    "priority": "medium"
+  },
+  {
+    "id": 20,
+    "message": "Production outage in mobile app",
+    "team": "engineering",
+    "priority": "high"
+  },
+  {
+    "id": 21,
+    "message": "I found a search bug",
+    "team": "engineering",
+    "priority": "medium"
+  },
+  {
+    "id": 22,
+    "message": "My login is blocked",
+    "team": "engineering",
+    "priority": "high"
+  },
+  {
+    "id": 23,
+    "message": "I need a software license",
+    "team": "engineering",
+    "priority": "medium"
+  },
+  {
+    "id": 24,
+    "message": "The login page has an outage",
+    "team": "engineering",
+    "priority": "high"
+  },
+  {
+    "id": 25,
+    "message": "I have a payroll question",
+    "team": "people",
+    "priority": "medium"
+  },
+  {
+    "id": 26,
+    "message": "Our onboarding process is blocked",
+    "team": "people",
+    "priority": "high"
+  },
+  {
+    "id": 27,
+    "message": "How many days of leave remain?",
+    "team": "people",
+    "priority": "medium"
+  },
+  {
+    "id": 28,
+    "message": "When is onboarding for new employees?",
+    "team": "people",
+    "priority": "medium"
+  },
+  {
+    "id": 29,
+    "message": "Payroll is blocked",
+    "team": "people",
+    "priority": "high"
+  },
+  {
+    "id": 30,
+    "message": "How do I request parental leave?",
+    "team": "people",
+    "priority": "medium"
+  }
+]

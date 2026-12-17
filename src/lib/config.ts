@@ -1,6 +1,12 @@
 // The only module that reads process.env. Everything else imports from here.
 // `||` (not `??`) so an empty variable falls back too.
 export const config = {
+  routes: process.env.ROUTES || "",
+  outage: process.env.OUTAGE,
+  modelIds: {
+    anthropic: { small: "claude-haiku-5-5", large: "claude-sonnet-4-6" },
+    openai: { small: "gpt-5.4-nano", large: "gpt-5.4-mini" },
+  },
   alertDaily: Number(process.env.ALERT_DAILY_DOLLARS || 5),
   promptAdmin: process.env.PROMPT_ADMIN_KEY,
   inputRate: process.env.INPUT_USD_PER_MILLION,
