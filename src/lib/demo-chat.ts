@@ -1,3 +1,4 @@
+import { policyReply } from "./policy-reply";
 import {
   createUIMessageStream,
   createUIMessageStreamResponse,
@@ -22,7 +23,12 @@ function expression(text: string): string | null {
 
 export function demoChatResponse(
   messages: UIMessage[],
-  options: { memories?: MemoryFact[]; summary?: string } = {},
+  options: {
+    version?: number;
+    done?: (ok: boolean) => Promise<void>;
+    memories?: MemoryFact[];
+    summary?: string;
+  } = {},
 ): Response {
   const question =
     messages
@@ -31,6 +37,10 @@ export function demoChatResponse(
       .map((part) => part.text)
       .join(" ") ?? "";
   const stream = createUIMessageStream({
+    onError: () => {
+      void options.done?.(false);
+      return "Unable to finish this reply.";
+    },
     async execute({ writer }) {
       const streamTool = async (
         tools: Tool[],
@@ -63,7 +73,9 @@ export function demoChatResponse(
       };
       let answer: string;
       const math = expression(question);
-      if (math) {
+      const policy = await policyReply(question, options.version);
+      if (policy) answer = policy;
+      else if (math) {
         const call = await streamTool(availableTools(), "calculator", {
           expression: math,
         });
@@ -121,6 +133,7 @@ export function demoChatResponse(
         await new Promise((resolve) => setTimeout(resolve, 12));
       }
       writer.write({ type: "text-end", id });
+      await options.done?.(true);
     },
   });
   return createUIMessageStreamResponse({ stream });

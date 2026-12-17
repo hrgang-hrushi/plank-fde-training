@@ -27,7 +27,9 @@ const mockModel = new MockLanguageModelV4({
     }),
   },
 });
-vi.mock("@/lib/config", () => ({ config: { chatProvider: "anthropic" } }));
+vi.mock("@/lib/config", () => ({
+  config: { chatProvider: "anthropic", databaseUrl: "memory://" },
+}));
 vi.mock("next/server", () => ({ connection: async () => {}, after: () => {} }));
 vi.mock("@/lib/visitor", () => ({ visitorId: async () => undefined }));
 vi.mock("@/lib/chat", async () => {

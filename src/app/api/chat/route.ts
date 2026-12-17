@@ -1,3 +1,5 @@
+import { allow, trace } from "@/lib/tracing";
+import { promptOf } from "@/lib/prompts";
 import {
   convertToModelMessages,
   safeValidateUIMessages,
@@ -16,7 +18,6 @@ import {
   memoryNote,
   remember,
 } from "@/lib/memory";
-import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 import { visitorId } from "@/lib/visitor";
 import { ChatBody } from "./types";
 
@@ -74,6 +75,14 @@ export async function POST(request: Request): Promise<Response> {
     );
   await connection();
   const visitor = await visitorId();
+  const tenant = visitor?.slice(0, 64) || "guest";
+  if (!(await allow(tenant)))
+    return Response.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": "300" } },
+    );
+  const prompt = await promptOf(tenant);
+  const started = Date.now();
   const memories = visitor ? await listMemories(visitor) : [];
   const note = memoryNote(memories);
   const question =
@@ -84,7 +93,7 @@ export async function POST(request: Request): Promise<Response> {
       .join(" ") ?? "";
   const budget = Math.max(
     500,
-    4_000 - Math.ceil((SYSTEM_PROMPT.length + note.length) / 4) - 1_024,
+    4_000 - Math.ceil((prompt.body.length + note.length) / 4) - 1_024,
   );
   const context = await compact(
     validated.data,
@@ -92,7 +101,7 @@ export async function POST(request: Request): Promise<Response> {
     config.chatProvider ? chatModel("small") : undefined,
   );
   const system = [
-    SYSTEM_PROMPT,
+    prompt.body,
     note,
     context.summary && `Earlier in this conversation: ${context.summary}`,
   ]
@@ -104,6 +113,19 @@ export async function POST(request: Request): Promise<Response> {
       if (facts.length) after(() => remember(visitor, facts));
     }
     return demoChatResponse(context.kept, {
+      version: prompt.version,
+      done: (ok) =>
+        trace(
+          tenant,
+          prompt.version,
+          "local",
+          Date.now() - started,
+          ok,
+          0,
+          0,
+          0,
+          0,
+        ),
       memories,
       summary: context.summary,
     });
@@ -129,7 +151,7 @@ export async function POST(request: Request): Promise<Response> {
     });
   }
   const result = streamText({
-    model: await chatModel(),
+    model: chatModel("default", tenant, prompt.version),
     system,
     messages: await convertToModelMessages(context.kept),
     tools,
