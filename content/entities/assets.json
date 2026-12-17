@@ -1,0 +1,7 @@
+{
+  "name": "assets",
+  "fields": [
+    { "name": "label", "max": 100 },
+    { "name": "location", "max": 150 }
+  ]
+}

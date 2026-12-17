@@ -1,0 +1,7 @@
+{
+  "name": "vendors",
+  "fields": [
+    { "name": "company", "max": 100 },
+    { "name": "category", "max": 100 }
+  ]
+}

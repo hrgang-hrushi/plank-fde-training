@@ -1,3 +1,4 @@
+import { routeTicket } from "./workspace-config";
 import { z } from "zod";
 import { query } from "./db";
 const scope = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
@@ -50,7 +51,7 @@ export function mapGithub(
     raw: input,
   });
 }
-export function harmonize(input: RecordData) {
+export function harmonize(input: RecordData, workspace = "training") {
   const rules: string[] = [];
   const record = { ...input };
   if (record.kind === "contact") {
@@ -61,11 +62,7 @@ export function harmonize(input: RecordData) {
     record.flagged = record.cents >= 1_000_000;
     rules.push("large-deal");
   } else {
-    record.team = /invoice|payment/i.test(record.title)
-      ? "finance"
-      : /refund|customer/i.test(record.title)
-        ? "support"
-        : "operations";
+    record.team = routeTicket(workspace, record.title);
     rules.push("ticket-keywords");
   }
   return { record, rules };
@@ -76,7 +73,7 @@ export async function syncRecord(
   input: unknown,
   channel: "pull" | "webhook" | "reconcile",
 ) {
-  const { record, rules } = harmonize(canonical.parse(input));
+  const { record, rules } = harmonize(canonical.parse(input), workspace);
   const rows = await query(
     `with changed as (
   insert into unified_records(workspace,source,kind,external_id,revision,body) values($1,$2,$3,$4,$5,$6::jsonb)
