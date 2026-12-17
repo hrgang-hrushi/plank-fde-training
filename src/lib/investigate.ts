@@ -7,7 +7,8 @@ import {
   type LocalPlanner,
 } from "./agent";
 import { config } from "./config";
-import { loadPolicies, searchPolicies } from "./policies";
+import { readPolicy, searchKnowledgeBase } from "./knowledge-tools";
+import type { searchPolicies } from "./policies";
 import { availableTools, tool } from "./tools";
 
 const SYSTEM =
@@ -30,26 +31,8 @@ export async function investigate(
   const sources = new Set<string>();
   let report: string | undefined;
   const tools = [
-    tool(
-      "search_knowledge_base",
-      "Find policies matching a question.",
-      z.object({ question: z.string().min(1) }),
-      ({ question }) => searchPolicies(question),
-    ),
-    tool(
-      "read_policy",
-      "Read a policy by slug.",
-      z.object({ slug: z.string() }),
-      async ({ slug }) => {
-        const policy = (await loadPolicies()).find(
-          (item) => item.slug === slug,
-        );
-        if (!policy) throw new Error("Policy not found.");
-        const source = `/policies/${slug}`;
-        sources.add(source);
-        return { ...policy, source };
-      },
-    ),
+    searchKnowledgeBase,
+    readPolicy((source) => sources.add(source)),
     tool(
       "save_finding",
       "Save a fact with the source you read.",
