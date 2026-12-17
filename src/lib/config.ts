@@ -1,6 +1,8 @@
 // The only module that reads process.env. Everything else imports from here.
 // `||` (not `??`) so an empty variable falls back too.
 export const config = {
+  inngestEvent: process.env.INNGEST_EVENT_KEY,
+  inngestSigning: process.env.INNGEST_SIGNING_KEY,
   environment: process.env.VERCEL_ENV || "development",
   isVercel: Boolean(process.env.VERCEL),
   commit: (process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 7),
