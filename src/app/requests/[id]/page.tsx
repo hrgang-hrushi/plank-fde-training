@@ -1,3 +1,4 @@
+import { listDocuments } from "@/lib/documents";
 import { RecordingUpload, RecordingQuestion } from "@/components/recordings";
 import { listRecordings } from "@/lib/recordings";
 import Markdown from "react-markdown";
@@ -168,6 +169,31 @@ async function RequestDetail({ id }: { id: string }) {
           </div>
         ))}
       </section>
+      {(await listDocuments(request.id)).map(({ record, name }) => (
+        <section key={name} className="space-y-2 border-t pt-5">
+          <h2 className="font-semibold">Documents · {name}</h2>
+          <dl>
+            {Object.entries(record.data).map(([k, v]) => (
+              <div
+                key={k}
+                className="grid grid-cols-3 gap-2 border-b py-2 text-sm"
+              >
+                <dt>
+                  {k}{" "}
+                  {record.review.includes(k) && (
+                    <strong className="rounded bg-amber-100 p-1 text-amber-900">
+                      Check
+                    </strong>
+                  )}
+                </dt>
+                <dd className="col-span-2 break-words">
+                  {typeof v === "string" ? v : JSON.stringify(v)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
     </article>
   );
 }

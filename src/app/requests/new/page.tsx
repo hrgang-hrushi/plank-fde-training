@@ -1,4 +1,4 @@
-import {DocumentUpload} from "@/components/document-upload"
+import { DocumentUpload } from "@/components/document-upload";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { Track } from "@/lib/analytics";
@@ -19,7 +19,7 @@ export default function NewRequestPage() {
           </p>
         </div>
         <RequestForm />
-<DocumentUpload/>
+        <DocumentUpload />
       </main>
       <Track event="request_form_viewed" properties={{}} />
     </div>

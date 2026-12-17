@@ -1,1 +1,74 @@
-{"invoice-1.html":{"kind":"invoice","fields":{"vendor":"Oak Supply","total":42,"dueDate":"2026-03-03"}},"invoice-2.html":{"kind":"invoice","fields":{"total":115,"terms":"Paid receipt"}},"invoice-3.html":{"kind":"invoice","fields":{"number":"5524","currency":"EUR"}},"invoice-4.html":{"kind":"invoice","fields":{"number":"2467","total":1490}},"invoice-5.html":{"kind":"invoice","fields":{"vendor":"Green Bay","total":110}},"email-1.txt":{"kind":"email","fields":{"intent":"complaint","urgency":"high"}},"email-2.txt":{"kind":"email","fields":{"intent":"question","urgency":"medium"}},"email-3.txt":{"kind":"email","fields":{"intent":"request","urgency":"medium"}},"email-4.txt":{"kind":"email","fields":{"intent":"information","urgency":"medium"}},"email-5.txt":{"kind":"email","fields":{"intent":"complaint","urgency":"high"}},"job-1.txt":{"kind":"job","fields":{"title":"Analyst","workplace":"remote"}},"job-2.txt":{"kind":"job","fields":{"title":"Designer","workplace":"hybrid"}},"job-3.txt":{"kind":"job","fields":{"title":"Dispatcher","workplace":"onsite"}},"job-4.txt":{"kind":"job","fields":{"title":"Mechanic","workplace":"onsite"}},"job-5.txt":{"kind":"job","fields":{"title":"Editor","workplace":"remote"}},"letter-1.html":{"kind":"letter","fields":{"subject":"Site access","date":"2026-04-10"}},"letter-2.txt":{"kind":"letter","fields":{"from":"Procurement","requested":"Renew badge"}},"letter-3.txt":{"kind":"letter","fields":{"subject":"Dock closure","summary":"Bay closed on Friday"}}}
+{
+  "invoice-1.html": {
+    "kind": "invoice",
+    "fields": { "vendor": "Oak Supply", "total": 42, "dueDate": "2026-03-03" }
+  },
+  "invoice-2.html": {
+    "kind": "invoice",
+    "fields": { "total": 115, "terms": "Paid receipt" }
+  },
+  "invoice-3.html": {
+    "kind": "invoice",
+    "fields": { "number": "5524", "currency": "EUR" }
+  },
+  "invoice-4.html": {
+    "kind": "invoice",
+    "fields": { "number": "2467", "total": 1490 }
+  },
+  "invoice-5.html": {
+    "kind": "invoice",
+    "fields": { "vendor": "Green Bay", "total": 110 }
+  },
+  "email-1.txt": {
+    "kind": "email",
+    "fields": { "intent": "complaint", "urgency": "high" }
+  },
+  "email-2.txt": {
+    "kind": "email",
+    "fields": { "intent": "question", "urgency": "medium" }
+  },
+  "email-3.txt": {
+    "kind": "email",
+    "fields": { "intent": "request", "urgency": "medium" }
+  },
+  "email-4.txt": {
+    "kind": "email",
+    "fields": { "intent": "information", "urgency": "medium" }
+  },
+  "email-5.txt": {
+    "kind": "email",
+    "fields": { "intent": "complaint", "urgency": "high" }
+  },
+  "job-1.txt": {
+    "kind": "job",
+    "fields": { "title": "Analyst", "workplace": "remote" }
+  },
+  "job-2.txt": {
+    "kind": "job",
+    "fields": { "title": "Designer", "workplace": "hybrid" }
+  },
+  "job-3.txt": {
+    "kind": "job",
+    "fields": { "title": "Dispatcher", "workplace": "onsite" }
+  },
+  "job-4.txt": {
+    "kind": "job",
+    "fields": { "title": "Mechanic", "workplace": "onsite" }
+  },
+  "job-5.txt": {
+    "kind": "job",
+    "fields": { "title": "Editor", "workplace": "remote" }
+  },
+  "letter-1.html": {
+    "kind": "letter",
+    "fields": { "subject": "Site access", "date": "2026-04-10" }
+  },
+  "letter-2.txt": {
+    "kind": "letter",
+    "fields": { "from": "Procurement", "requested": "Renew badge" }
+  },
+  "letter-3.txt": {
+    "kind": "letter",
+    "fields": { "subject": "Dock closure", "summary": "Bay closed on Friday" }
+  }
+}
