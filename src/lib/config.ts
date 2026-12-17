@@ -1,6 +1,7 @@
 // The only module that reads process.env. Everything else imports from here.
 // `||` (not `??`) so an empty variable falls back too.
 export const config = {
+  githubMcpToken: process.env.GITHUB_MCP_TOKEN,
   routes: process.env.ROUTES || "",
   outage: process.env.OUTAGE,
   modelIds: {
