@@ -2,6 +2,7 @@
 title: Equipment
 summary: The laptop and accessories you get, how to ask for more, and what to do when something breaks.
 team: operations
+owner: operations
 updated: 2026-09-30
 ---
 

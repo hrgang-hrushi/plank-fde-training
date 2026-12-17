@@ -77,7 +77,10 @@ export async function explain(
       !findings.length ||
       findings.some(
         ({ text, source }) =>
-          !text.trim() || !/^\/policies\/[a-z0-9-]+$/.test(source),
+          !text.trim() ||
+          !/^(?:\/policies\/[a-z0-9-]+|(?:faq|manuals|it|people)\/[a-z0-9-]+#\d+)$/.test(
+            source,
+          ),
       )
     ) {
       return finish(

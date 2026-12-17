@@ -2,6 +2,7 @@
 title: Data handling
 summary: How to store, share and delete customer and company data.
 team: support
+owner: support
 updated: 2026-11-11
 ---
 

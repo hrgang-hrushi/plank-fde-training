@@ -2,6 +2,7 @@
 title: Remote work
 summary: When you can work from home or abroad, and what your home setup needs.
 team: people
+owner: people
 updated: 2026-08-18
 ---
 

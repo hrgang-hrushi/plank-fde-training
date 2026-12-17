@@ -3,9 +3,9 @@ import {
   createUIMessageStreamResponse,
   type UIMessage,
 } from "ai";
-import { loadPolicies } from "@/lib/policies";
+import { customerSections, knowledgeTools } from "@/lib/retrieval-tools";
 import { extractMemoriesLocally, type MemoryFact } from "@/lib/memory";
-import { availableTools, runTool } from "@/lib/tools";
+import { availableTools, runTool, type Tool } from "@/lib/tools";
 
 function expression(text: string): string | null {
   const multiplied =
@@ -32,23 +32,20 @@ export function demoChatResponse(
       .join(" ") ?? "";
   const stream = createUIMessageStream({
     async execute({ writer }) {
-      let answer: string;
-      const math = expression(question);
-      if (math) {
+      const streamTool = async (
+        tools: Tool[],
+        name: string,
+        input: unknown,
+      ) => {
         const toolCallId = crypto.randomUUID();
-        const input = { expression: math };
-        writer.write({
-          type: "tool-input-start",
-          toolCallId,
-          toolName: "calculator",
-        });
+        writer.write({ type: "tool-input-start", toolCallId, toolName: name });
         writer.write({
           type: "tool-input-available",
           toolCallId,
-          toolName: "calculator",
+          toolName: name,
           input,
         });
-        const call = await runTool(availableTools(), "calculator", input);
+        const call = await runTool(tools, name, input);
         writer.write(
           call.isError
             ? {
@@ -62,16 +59,34 @@ export function demoChatResponse(
                 output: call.result,
               },
         );
+        return call;
+      };
+      let answer: string;
+      const math = expression(question);
+      if (math) {
+        const call = await streamTool(availableTools(), "calculator", {
+          expression: math,
+        });
         answer = call.isError
           ? `I couldn't calculate that: ${call.result}`
           : `${math} = **${call.result}**.`;
       } else if (/refund/i.test(question)) {
-        const policy = (await loadPolicies()).find(
-          (item) => item.slug === "refunds",
+        const tools = knowledgeTools(customerSections);
+        const hits = await streamTool(tools, "find", {
+          query: "refund approval limit",
+        });
+        const result = hits.isError
+          ? []
+          : (hits.result as Array<{ path: string }>);
+        const clause = result.find(({ path }) =>
+          path.startsWith("policies/refunds#"),
         );
-        answer = policy
-          ? `A support agent can issue a refund of up to **$200** without approval. Refunds over $200 need the Support manager's approval. [Refunds policy](/policies/refunds).`
-          : "I couldn't find the refunds policy.";
+        const read =
+          clause && (await streamTool(tools, "cat", { path: clause.path }));
+        answer =
+          read && !read.isError
+            ? `${(read.result as { text: string }).text} [Refunds policy](/policies/refunds).`
+            : "I couldn't find the refunds policy.";
       } else if (
         /\b(?:what do you remember|what do you know about me)\b/i.test(question)
       ) {

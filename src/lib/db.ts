@@ -215,3 +215,10 @@ export async function checkDatabase(): Promise<boolean> {
     return false;
   }
 }
+
+/** Close the process-local connection for one-shot command-line jobs. */
+export async function closeAppDatabase(): Promise<void> {
+  const database = globalDb.__workbotDatabase;
+  globalDb.__workbotDatabase = undefined;
+  if (database) await (await database).close();
+}

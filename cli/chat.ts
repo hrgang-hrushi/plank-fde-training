@@ -1,3 +1,4 @@
+import { closeAppDatabase } from "@/lib/db";
 // WorkBot in the terminal: `pnpm chat [--provider anthropic|openai]
 // [--model id] [--effort low|medium|high] [--temperature 0-1]
 // [--max-tokens n]`. Type /help in the chat for its commands.
@@ -265,7 +266,9 @@ async function main(): Promise<void> {
   console.log(formatCost(session.cost()));
 }
 
-main().catch((error: unknown) => {
-  console.error(describeError(error));
-  process.exit(1);
-});
+void main()
+  .finally(closeAppDatabase)
+  .catch((error: unknown) => {
+    console.error(describeError(error));
+    process.exitCode = 1;
+  });

@@ -2,6 +2,7 @@
 title: Time off
 summary: How much paid holiday you get, how to book it, and what to do when you are sick.
 team: people
+owner: people
 updated: 2026-11-20
 ---
 

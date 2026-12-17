@@ -2,6 +2,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { tool } from "ai";
 import { config } from "@/lib/config";
+import { customerSections, knowledgeTools } from "@/lib/retrieval-tools";
 import { availableTools } from "@/lib/tools";
 
 /** Paid providers are opt-in; the default web chat uses local demo rules. */
@@ -21,7 +22,12 @@ export function chatModel(size: "default" | "small" = "default") {
 
 export function chatTools() {
   return Object.fromEntries(
-    availableTools().map((item) => [
+    [
+      ...availableTools().filter(
+        ({ name }) => name === "calculator" || name === "read_url",
+      ),
+      ...knowledgeTools(customerSections),
+    ].map((item) => [
       item.name,
       tool({
         description: item.description,

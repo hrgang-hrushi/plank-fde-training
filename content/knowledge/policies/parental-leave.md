@@ -2,6 +2,7 @@
 title: Parental leave
 summary: How much leave you get when you have or adopt a child, what you are paid, and how to request it.
 team: people
+owner: people
 updated: 2026-12-13
 ---
 

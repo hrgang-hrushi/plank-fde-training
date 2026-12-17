@@ -6,7 +6,12 @@ import { z } from "zod";
 import { TEAMS } from "@/lib/requests/schema";
 
 /** Where the policy Markdown files live, relative to the project root. */
-export const POLICIES_DIR = path.join(process.cwd(), "content", "policies");
+export const POLICIES_DIR = path.join(
+  process.cwd(),
+  "content",
+  "knowledge",
+  "policies",
+);
 
 const MARKDOWN_EXTENSION = ".md";
 /** Folder instructions for Claude Code, not a policy. */
