@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/policies/*": ["./content/knowledge/policies/**/*"],
     "/api/chat": ["./content/knowledge/**/*"],
+    "/requests/*": ["./content/knowledge/**/*"],
     "/api/generate": ["./content/knowledge/policies/**/*"],
   },
   turbopack: {

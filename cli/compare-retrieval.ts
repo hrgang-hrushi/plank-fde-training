@@ -1,6 +1,6 @@
 import { closeAppDatabase } from "@/lib/db";
 import { find } from "@/lib/knowledge";
-import { investigate } from "@/lib/investigate";
+import { investigateTicket } from "@/lib/analyst";
 
 const cases = [
   ["What is the refund approval limit?", "policies/refunds", "$200"],
@@ -52,7 +52,7 @@ async function compare() {
   let exploredScore = 0;
   for (const [question, source, expected] of cases) {
     const candidates = await find(question, undefined, 5);
-    const result = await investigate(question);
+    const result = await investigateTicket(question);
     const finding = result.findings[0];
     const explored = finding && {
       text: finding.text,
@@ -90,6 +90,7 @@ async function compare() {
           correct: correct(explored),
         },
         modelTokens: 0,
+        dollars: { topFive: 0, investigation: result.dollars },
       }),
     );
   }

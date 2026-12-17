@@ -1,3 +1,6 @@
+import Markdown from "react-markdown";
+import { InvestigateButton } from "@/components/investigate-button";
+import { latestReport } from "@/lib/reports";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
@@ -17,8 +20,9 @@ import { track } from "@/lib/analytics";
 import { ASSIGNEE_MAX, type WorkRequest } from "@/lib/requests/schema";
 import { getRequest } from "@/lib/requests/store";
 import { nextStatuses } from "@/lib/requests/transitions";
-import { changeAssignee, changeStatus } from "./actions";
+import { changeAssignee, changeStatus, investigateRequest } from "./actions";
 
+export const maxDuration = 60;
 export const metadata: Metadata = { title: "Request" };
 
 // Server-rendered, so format in a fixed zone rather than the server's own.
@@ -58,6 +62,7 @@ async function RequestDetail({ id }: { id: string }) {
   await io();
   const request = await getRequest(id);
   if (!request) notFound();
+  const report = await latestReport(request.id);
   await track("request_viewed", {
     requestId: request.id,
     team: request.team,
@@ -121,6 +126,32 @@ async function RequestDetail({ id }: { id: string }) {
           <p className="whitespace-pre-wrap">{request.details}</p>
         ) : (
           <p className="text-muted-foreground">No details given.</p>
+        )}
+      </section>
+      <section
+        aria-labelledby="research-heading"
+        className="space-y-3 border-t pt-5"
+      >
+        <h2 id="research-heading" className="font-semibold">
+          Research
+        </h2>
+        <form action={investigateRequest.bind(null, id)}>
+          <InvestigateButton />
+        </form>
+        {report ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {report.findings.length} findings · ${report.dollars.toFixed(4)} ·{" "}
+              {CREATED_FORMAT.format(new Date(report.createdAt))} UTC
+            </p>
+            <div className="prose prose-sm dark:prose-invert max-w-none break-words">
+              <Markdown>{report.report}</Markdown>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No investigation report yet.
+          </p>
         )}
       </section>
     </article>

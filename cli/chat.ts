@@ -1,3 +1,4 @@
+import { investigateTicket } from "@/lib/analyst";
 import { closeAppDatabase } from "@/lib/db";
 // WorkBot in the terminal: `pnpm chat [--provider anthropic|openai]
 // [--model id] [--effort low|medium|high] [--temperature 0-1]
@@ -161,6 +162,22 @@ async function runInvestigation(
       : selection?.provider === "openai" && config.openaiApiKey
         ? createOpenAI({ apiKey: config.openaiApiKey })(selection.model)
         : undefined;
+  if (!model) {
+    const report = await investigateTicket(question, {
+      on: (entry) => {
+        const message =
+          entry.kind === "thought"
+            ? entry.text
+            : entry.kind === "tool"
+              ? `${entry.name}${entry.failed ? " failed" : ""}`
+              : `${entry.outcome} · $${entry.dollars.toFixed(4)}`;
+        console.log(`[${entry.at} ${entry.agent}] ${message}`);
+      },
+    });
+    console.log(report.report);
+    console.log(`Total cost: $${report.dollars.toFixed(4)}`);
+    return;
+  }
   const result = await investigate(question, {
     model,
     on: {

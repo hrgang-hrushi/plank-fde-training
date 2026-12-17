@@ -47,4 +47,14 @@ export const SCHEMA: readonly string[] = [
     ) stored
   )`,
   `create index if not exists chunks_search_idx on chunks using gin(search)`,
+  `create table if not exists reports (
+    id uuid primary key,
+    request_id uuid not null references requests(id) on delete cascade,
+    report text not null,
+    findings jsonb not null,
+    dollars double precision not null,
+    created_at timestamptz not null default now(),
+    seq bigint generated always as identity
+  )`,
+  `create index if not exists reports_latest_idx on reports(request_id, created_at desc, seq desc)`,
 ];
