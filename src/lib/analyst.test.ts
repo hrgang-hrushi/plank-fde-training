@@ -16,20 +16,18 @@ test("records knowledge handoff before finishing the analyst report", async () =
 
 test("retries a failed browser and records the text fallback", async () => {
   const browse = vi.fn().mockRejectedValue(new Error("stalled"));
-  const read = vi
-    .fn()
-    .mockResolvedValue({
-      text: "Fixture fact",
-      source: "https://supplier.example/",
-    });
+  const read = vi.fn().mockResolvedValue({
+    text: "Fixture fact",
+    source: "https://supplier.example/",
+  });
   const result = await investigateTicket("xyzzy", { web: { browse, read } });
   expect(browse).toHaveBeenCalledTimes(2);
   expect(read).toHaveBeenCalledOnce();
   expect(result.report).toContain("https://supplier.example/");
   expect(
-    result.log
-      .filter((entry) => entry.agent === "web" && entry.kind === "tool")
-      .map((entry) => entry.name),
+    result.log.flatMap((entry) =>
+      entry.agent === "web" && entry.kind === "tool" ? [entry.name] : [],
+    ),
   ).toEqual(["browse_site", "browse_site", "read_url"]);
 });
 
