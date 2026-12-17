@@ -10,7 +10,12 @@ import { visitorId } from "@/lib/visitor";
  */
 export type EventProperties = {
   request_form_viewed: Record<string, never>;
-  request_submitted: { requestId: string; team: Team; priority: Priority };
+  request_submitted: {
+    requestId: string;
+    team: Team;
+    priority: Priority;
+    channel?: "api";
+  };
   request_viewed: { requestId: string; team: Team; status: Status };
   request_status_changed: {
     requestId: string;
