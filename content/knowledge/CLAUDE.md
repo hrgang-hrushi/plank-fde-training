@@ -1,0 +1,1 @@
+WorkBot indexes five sections: policies, manuals, it, faq, and people. Only policies and faq are visible to customer tools. New Markdown documents need title, owner, and updated front matter. Policy pages also require summary and team. Use level-two headings for chunks, and make each heading and its body understandable without the preceding section.

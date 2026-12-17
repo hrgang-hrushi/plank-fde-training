@@ -2,6 +2,7 @@
 title: Purchasing
 summary: Who can approve a purchase, when you need quotes, and how suppliers get paid.
 team: finance
+owner: finance
 updated: 2026-10-05
 ---
 

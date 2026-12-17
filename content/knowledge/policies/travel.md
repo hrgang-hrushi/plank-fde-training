@@ -2,6 +2,7 @@
 title: Travel
 summary: How to book work trips, what class to travel, and what the daily allowance covers.
 team: operations
+owner: operations
 updated: 2026-10-14
 ---
 

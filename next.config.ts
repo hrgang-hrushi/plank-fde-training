@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // src/lib/policies.ts reads these at runtime for slugs not prerendered.
   outputFileTracingIncludes: {
-    "/policies/*": ["./content/policies/**/*"],
+    "/policies/*": ["./content/knowledge/policies/**/*"],
+    "/api/chat": ["./content/knowledge/**/*"],
+    "/api/generate": ["./content/knowledge/policies/**/*"],
   },
   turbopack: {
     rules: {

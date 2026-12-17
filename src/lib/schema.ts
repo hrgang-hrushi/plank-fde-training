@@ -38,4 +38,13 @@ export const SCHEMA: readonly string[] = [
     created_at timestamptz not null default now(),
     unique (visitor, text)
   )`,
+  `create table if not exists chunks (
+    id text primary key, path text not null, section text not null, title text not null,
+    heading text not null, text text not null,
+    search tsvector generated always as (
+      setweight(to_tsvector('english', title || ' ' || heading), 'A') ||
+      setweight(to_tsvector('english', text), 'B')
+    ) stored
+  )`,
+  `create index if not exists chunks_search_idx on chunks using gin(search)`,
 ];

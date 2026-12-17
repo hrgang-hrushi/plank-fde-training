@@ -2,6 +2,7 @@
 title: Security
 summary: The rules for passwords, devices and suspicious messages that keep company systems safe.
 team: engineering
+owner: engineering
 updated: 2026-12-01
 ---
 

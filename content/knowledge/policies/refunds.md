@@ -2,6 +2,7 @@
 title: Refunds
 summary: The approval limit for customer refunds handled by support.
 team: support
+owner: support
 updated: 2026-12-14
 ---
 

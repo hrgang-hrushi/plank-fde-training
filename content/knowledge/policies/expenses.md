@@ -2,6 +2,7 @@
 title: Expenses
 summary: What you can claim back for work spending, and how to submit a claim.
 team: finance
+owner: finance
 updated: 2026-11-02
 ---
 
