@@ -26,7 +26,8 @@
     "frameworks": "tsx cli/frameworks.ts",
     "routes": "tsx cli/routes.ts",
     "eval:calibrate": "tsx cli/eval-calibrate.ts",
-    "tickets": "tsx --env-file-if-exists=.env.local cli/tickets.ts"
+    "tickets": "tsx --env-file-if-exists=.env.local cli/tickets.ts",
+    "ticket:sync": "tsx --env-file-if-exists=.env.local cli/ticket-sync.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",
