@@ -1,0 +1,27 @@
+[
+  {
+    "question": "What is the refund approval limit?",
+    "source": "policies/refunds",
+    "expected": "$200"
+  },
+  {
+    "question": "What equipment is in the starter kit?",
+    "source": "policies/equipment",
+    "expected": "headset"
+  },
+  {
+    "question": "When should I book travel?",
+    "source": "policies/travel",
+    "expected": "14 days"
+  },
+  {
+    "question": "What is the expenses limit for client meals?",
+    "source": "policies/expenses",
+    "expected": "$75"
+  },
+  {
+    "question": "How much holiday time off is available?",
+    "source": "policies/time-off",
+    "expected": "25 days"
+  }
+]

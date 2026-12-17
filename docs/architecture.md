@@ -60,3 +60,7 @@ Chat permits 20 calls per visitor per five minutes. Anonymous API clients withou
 Before real employee use, add authenticated accounts, team authorization, retention and deletion rules, and private storage. The app has no general provider failover, circuit breaker, shared answer cache or complete searchable voice transcript archive. Browser identity alone cannot prevent quota resets. Test these controls before taking real customer data.
 
 [Proposed support platform](design/brief-a.md)
+
+## Framework choice
+
+For multi-step policy research, use LangGraph when interruption recovery matters. It exposes the saved finding and makes control flow testable. The comparison uses an in-memory checkpointer, which must be replaced for process-level recovery. Existing chat stays on the lightweight local path. See [measurements](frameworks.md).
