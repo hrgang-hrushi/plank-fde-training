@@ -1,6 +1,11 @@
 import { expect, test, vi } from "vitest";
 import { ticketTools } from "./ticket-integration";
 import { runTool } from "./tools";
+const actor = {
+  member: crypto.randomUUID(),
+  workspace: "training",
+  role: "agent" as const,
+};
 test("scope and data shape are enforced before issuing a ticket result", async () => {
   const source = {
     call: vi.fn(async () => ({
@@ -10,10 +15,14 @@ test("scope and data shape are enforced before issuing a ticket result", async (
       unknown: "private",
     })),
   };
-  const result = await runTool(ticketTools(source, "trial"), "ticket_status", {
-    number: 7,
-    repo: "other",
-  });
+  const result = await runTool(
+    ticketTools(source, "training", actor),
+    "ticket_status",
+    {
+      number: 7,
+      repo: "other",
+    },
+  );
   expect(source.call).toHaveBeenCalledWith(
     "issue_read",
     expect.objectContaining({ repo: "plank-fde-training", issue_number: 7 }),
@@ -26,7 +35,7 @@ test("scope and data shape are enforced before issuing a ticket result", async (
   });
 });
 test("preview does not use the draft key and saved drafts are repeat-safe", async () => {
-  const tools = ticketTools({ call: async () => null }, "trial");
+  const tools = ticketTools({ call: async () => null }, "training", actor);
   const draft = {
     number: 7,
     key: crypto.randomUUID(),

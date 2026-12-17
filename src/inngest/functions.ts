@@ -35,11 +35,15 @@ export const daily = inngest.createFunction(
   },
   async ({ step }) => step.run("remind-and-resume", () => reminders()),
 );
-import { watch } from "@/lib/tracing";
+import { pruneTelemetry, watch } from "@/lib/tracing";
 export const monitor = inngest.createFunction(
   {
     id: "watch",
     triggers: [{ cron: "0 * * * *" }, { event: "watch/requested" }],
   },
-  async ({ step }) => step.run("check", watch),
+  async ({ step }) =>
+    step.run("check", async () => {
+      await pruneTelemetry();
+      return watch();
+    }),
 );
