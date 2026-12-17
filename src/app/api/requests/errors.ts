@@ -21,9 +21,39 @@ export function errorResponse(
 /** The parsed JSON body, or a 400 response when it is not valid JSON. */
 export async function readJson(
   request: Request,
+  maxBytes?: number,
 ): Promise<{ ok: true; value: unknown } | { ok: false; response: Response }> {
   try {
-    return { ok: true, value: await request.json() };
+    if (maxBytes === undefined)
+      return { ok: true, value: await request.json() };
+    const tooBig = () => ({
+      ok: false as const,
+      response: errorResponse(400, "Invalid request", [
+        { code: "too_big", message: "Body is too large", path: [] },
+      ]),
+    });
+    if (Number(request.headers.get("content-length")) > maxBytes)
+      return tooBig();
+    const reader = request.body?.getReader();
+    if (!reader) throw new Error("Missing body");
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let size = 0;
+    let body = "";
+    try {
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        size += chunk.value.byteLength;
+        if (size > maxBytes) {
+          void reader.cancel().catch(() => {});
+          return tooBig();
+        }
+        body += decoder.decode(chunk.value, { stream: true });
+      }
+      return { ok: true, value: JSON.parse(body + decoder.decode()) };
+    } finally {
+      reader.releaseLock();
+    }
   } catch {
     return {
       ok: false,

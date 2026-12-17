@@ -1,3 +1,4 @@
+import { readJson } from "../requests/errors";
 import { allow, trace } from "@/lib/tracing";
 import { promptOf } from "@/lib/prompts";
 import {
@@ -24,30 +25,9 @@ import { ChatBody } from "./types";
 export const maxDuration = 60;
 
 export async function POST(request: Request): Promise<Response> {
-  if (Number(request.headers.get("content-length")) > 100_000)
-    return Response.json(
-      {
-        error: "Invalid request",
-        issues: [
-          { code: "too_big", message: "Chat request is too large.", path: [] },
-        ],
-      },
-      { status: 400 },
-    );
-  let body: unknown;
-  try {
-    const raw = await request.text();
-    if (raw.length > 100_000) throw new Error("Request too large");
-    body = JSON.parse(raw);
-  } catch {
-    return Response.json(
-      {
-        error: "Invalid request",
-        issues: [{ code: "invalid_json", message: "Invalid JSON.", path: [] }],
-      },
-      { status: 400 },
-    );
-  }
+  const json = await readJson(request, 100_000);
+  if (!json.ok) return json.response;
+  const body = json.value;
   const parsed = ChatBody.safeParse(body);
   if (!parsed.success)
     return Response.json(

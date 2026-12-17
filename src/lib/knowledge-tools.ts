@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { loadPolicies, searchPolicies } from "./policies";
+import { getPolicy, searchPolicies } from "./policies";
 import { tool } from "./tools";
 
 export const searchKnowledgeBase = tool(
@@ -15,7 +15,7 @@ export function readPolicy(onRead?: (source: string) => void) {
     "Read a policy by slug.",
     z.object({ slug: z.string() }),
     async ({ slug }) => {
-      const policy = (await loadPolicies()).find((item) => item.slug === slug);
+      const policy = await getPolicy(slug);
       if (!policy) throw new Error("Policy not found.");
       const source = `/policies/${slug}`;
       onRead?.(source);
