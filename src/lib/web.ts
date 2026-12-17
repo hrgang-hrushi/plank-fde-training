@@ -47,10 +47,7 @@ async function checkUrl(value: string): Promise<URL> {
   return url;
 }
 
-export async function readPage(
-  value: string,
-  fetcher: typeof fetch = fetch,
-): Promise<string> {
+export async function fetchPage(value: string, fetcher: typeof fetch = fetch) {
   const url = await checkUrl(value);
   const response = await fetcher(url, {
     signal: AbortSignal.timeout(timeout),
@@ -64,7 +61,7 @@ export async function readPage(
   if (Number(response.headers.get("content-length")) > MAX_BYTES)
     throw new Error("Page exceeds the 100 KB limit.");
   const reader = response.body?.getReader();
-  if (!reader) return "";
+  if (!reader) return { html: "", url: url.href, type };
   let size = 0;
   const chunks: Uint8Array[] = [];
   try {
@@ -79,6 +76,14 @@ export async function readPage(
     await reader.cancel().catch(() => {});
   }
   const html = new TextDecoder().decode(Buffer.concat(chunks));
+  return { html, url: url.href, type };
+}
+
+export async function readPage(
+  value: string,
+  fetcher: typeof fetch = fetch,
+): Promise<string> {
+  const { html, type } = await fetchPage(value, fetcher);
   return type.includes("html")
     ? html
         .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
