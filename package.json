@@ -16,7 +16,8 @@
     "knowledge:index": "tsx --env-file-if-exists=.env.local cli/knowledge-index.ts",
     "compare:retrieval": "tsx cli/compare-retrieval.ts",
     "scrape": "tsx cli/scrape.ts",
-    "browse": "tsx cli/browse.ts"
+    "browse": "tsx cli/browse.ts",
+    "video": "tsx cli/video.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",
