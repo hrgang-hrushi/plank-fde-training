@@ -1,0 +1,6 @@
+Position: Designer
+Company: Elm
+Salary: $25 hourly
+Workplace: hybrid
+Requirement: Two years experience
+Responsibility: Maintain records

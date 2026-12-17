@@ -1,6 +1,7 @@
-import { execFile, spawn } from "node:child_process";
+import { execFile } from "node:child_process";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
+import { readImage } from "./ocr";
 
 const execute = promisify(execFile);
 const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -88,33 +89,12 @@ export async function extractFrames(
   return frames;
 }
 
-function readFrame(png: Buffer): Promise<string> {
-  return new Promise((resolveText, reject) => {
-    const child = spawn("tesseract", ["stdin", "stdout", "--psm", "11"], {
-      timeout: 12_000,
-    });
-    let text = "";
-    child.stdout.setEncoding("utf8");
-    child.stdout.on("data", (value) => {
-      text += value;
-    });
-    child.stderr.resume();
-    child.stdin.on("error", () => {});
-    child.on("error", reject);
-    child.on("close", (code) => {
-      if (code !== 0) reject(new Error("Local frame OCR failed."));
-      else resolveText(text.replace(/\s+/g, " ").trim());
-    });
-    child.stdin.end(png);
-  });
-}
-
 export async function describeFrames(
   frames: readonly Frame[],
 ): Promise<Scene[]> {
   const scenes: Scene[] = [];
   for (const frame of frames)
-    scenes.push({ at: frame.at, text: await readFrame(frame.png) });
+    scenes.push({ at: frame.at, text: await readImage(frame.png) });
   return scenes;
 }
 

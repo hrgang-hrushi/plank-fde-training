@@ -1,0 +1,6 @@
+Position: Editor
+Company: City
+Salary: $75000 yearly
+Workplace: remote
+Requirement: Two years experience
+Responsibility: Maintain records
