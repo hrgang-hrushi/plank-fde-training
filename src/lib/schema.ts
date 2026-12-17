@@ -67,4 +67,6 @@ export const SCHEMA: readonly string[] = [
   `create index if not exists trace_time on traces(created_at)`,
   `create table if not exists failovers(task text,previous text,replacement text,created_at timestamptz default now())`,
   `create table if not exists ticket_drafts(workspace text not null,key uuid not null,number int not null,body text not null,primary key(workspace,key))`,
+  `create table if not exists unified_records(workspace text not null,source text not null,kind text not null,external_id text not null,revision timestamptz not null,body jsonb not null,received timestamptz not null default now(),primary key(workspace,source,kind,external_id))`,
+  `create table if not exists unified_audit(workspace text not null,source text not null,kind text not null,external_id text not null,revision timestamptz not null,channel text not null,rules jsonb not null)`,
 ];
