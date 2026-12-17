@@ -3,3 +3,6 @@ node_modules
 pnpm-lock.yaml
 next-env.d.ts
 .loop
+
+.opencode/commands
+opencode.jsonc

@@ -20,7 +20,8 @@
     "video": "tsx cli/video.ts",
     "extract": "tsx cli/extract.ts",
     "extract:eval": "tsx cli/extract-eval.ts",
-    "eval": "tsx cli/eval.ts"
+    "eval": "tsx cli/eval.ts",
+    "sync:commands": "node scripts/sync-commands.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",

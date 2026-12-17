@@ -1,0 +1,1 @@
+Use pnpm check with the offline fixtures. Compare /api/health to the squash SHA and database status. Roll back by redeploying the last healthy commit. README.md documents deployment variables and monitoring.

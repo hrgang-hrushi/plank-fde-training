@@ -57,3 +57,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Company brain
+
+Start at [the index](brain/README.md). Read the relevant note and cite its path or decision number in the PR. Treat current code and tests as authoritative when a note has drifted. Keep secrets, transcripts and personal data out of shared notes.
+
+Codex reads this file and nested AGENTS.md instructions. Claude Code imports it from CLAUDE.md. OpenCode loads the index and package instructions from opencode.jsonc. Apply package-specific guidance to files in that package. MCP definitions originate in .mcp.json. Run `pnpm sync:commands` after changing them or a Claude skill. Inspect generated changes before trusting a server. Never copy secret values into tool configuration.
