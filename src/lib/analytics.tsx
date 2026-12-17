@@ -16,6 +16,7 @@ export type EventProperties = {
     priority: Priority;
     channel?: "api";
   };
+  request_investigated: { requestId: string; dollars: number };
   request_viewed: { requestId: string; team: Team; status: Status };
   request_status_changed: {
     requestId: string;

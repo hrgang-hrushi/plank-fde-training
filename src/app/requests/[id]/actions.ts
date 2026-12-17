@@ -1,8 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { investigate } from "@/lib/investigate";
+import { saveReport } from "@/lib/reports";
 import { track } from "@/lib/analytics";
 import {
+  getRequest,
   updateRequestAssignee,
   updateRequestStatus,
 } from "@/lib/requests/store";
@@ -42,5 +45,20 @@ export async function changeAssignee(
   if (!result.ok) {
     console.error("Could not change request assignee", { id, result });
   }
+  refresh();
+}
+
+export async function investigateRequest(id: string): Promise<void> {
+  const request = await getRequest(id);
+  if (!request) return;
+  const result = await investigate(
+    [request.title, request.details].filter(Boolean).join("\n"),
+  );
+  const saved = await saveReport(id, result);
+  if (saved)
+    await track("request_investigated", {
+      requestId: id,
+      dollars: result.dollars,
+    });
   refresh();
 }
