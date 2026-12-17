@@ -1,3 +1,4 @@
+import { readJson } from "../requests/errors";
 import { connection } from "next/server";
 import type { Spec } from "@json-render/core";
 import { pagePatches, generatePage } from "@/lib/generate-page";
@@ -6,23 +7,9 @@ import { errorResponse, toIssues } from "@/app/api/requests/errors";
 import { GenerateBody } from "./types";
 
 export async function POST(request: Request): Promise<Response> {
-  if (Number(request.headers.get("content-length")) > 100_000)
-    return errorResponse(400, "Invalid request", [
-      { code: "too_big", message: "Body is too large", path: [] },
-    ]);
-  let input: unknown;
-  try {
-    const raw = await request.text();
-    if (raw.length > 100_000)
-      return errorResponse(400, "Invalid request", [
-        { code: "too_big", message: "Body is too large", path: [] },
-      ]);
-    input = JSON.parse(raw);
-  } catch {
-    return errorResponse(400, "Invalid request", [
-      { code: "invalid_json", message: "Body must be valid JSON", path: [] },
-    ]);
-  }
+  const json = await readJson(request, 100_000);
+  if (!json.ok) return json.response;
+  const input = json.value;
   const parsed = GenerateBody.safeParse(input);
   if (!parsed.success)
     return errorResponse(400, "Invalid request", toIssues(parsed.error));
