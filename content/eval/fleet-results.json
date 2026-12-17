@@ -1,0 +1,9 @@
+{
+  "workers": 6,
+  "cases": 50,
+  "passed": 50,
+  "first": 49,
+  "p50ms": 8,
+  "p90ms": 1154,
+  "cloud": 0
+}

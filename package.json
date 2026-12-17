@@ -21,7 +21,8 @@
     "extract": "tsx cli/extract.ts",
     "extract:eval": "tsx cli/extract-eval.ts",
     "eval": "tsx cli/eval.ts",
-    "sync:commands": "node scripts/sync-commands.mjs"
+    "sync:commands": "node scripts/sync-commands.mjs",
+    "fleet": "tsx cli/fleet.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",
