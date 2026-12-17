@@ -10,7 +10,7 @@ import { extractLocal } from "@/lib/extract";
 import { readPage } from "@/lib/web";
 
 const run = promisify(execFile);
-async function readPdf(filename: string) {
+export async function readPdf(filename: string) {
   const folder = await mkdtemp(path.join(tmpdir(), "workbot-extract-"));
   try {
     await run(
@@ -73,7 +73,7 @@ async function main() {
   }
   console.log(JSON.stringify(extractLocal(text, kind), null, 2));
 }
-void main().catch((error: unknown) => {
+if (process.argv[1]?.endsWith("extract.ts")) void main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 });

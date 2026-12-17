@@ -15,7 +15,7 @@ export function readImage(image: Buffer): Promise<string> {
     child.on("error", reject);
     child.on("close", (code) => {
       if (code !== 0) reject(new Error("Local frame OCR failed."));
-      else resolveText(text.replace(/\s+/g, " ").trim());
+      else resolveText(text.trim());
     });
     child.stdin.end(image);
   });

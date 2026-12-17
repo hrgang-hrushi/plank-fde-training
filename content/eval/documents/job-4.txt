@@ -1,0 +1,6 @@
+Position: Mechanic
+Company: Birch
+Salary: $25 hourly
+Workplace: onsite
+Requirement: Two years experience
+Responsibility: Maintain records

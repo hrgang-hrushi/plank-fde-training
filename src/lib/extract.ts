@@ -9,7 +9,8 @@ import { z } from "zod";
 import { schemas, type DocumentKind } from "./document-model";
 
 export function classify(text: string): DocumentKind {
-  if (/^invoice(?:\s+(?:number|no\.?|id))?\s*:/im.test(text)) return "invoice";
+  if (/^letter\b/im.test(text))return "letter";
+  if (/^(?:factura \/ )?invoice(?:\s+(?:number|no\.?|id))?\s*:/im.test(text)) return "invoice";
   if (/^from\s*:/im.test(text) && /^(?:to|subject)\s*:/im.test(text))
     return "email";
   if (/^(?:job title|position)\s*:/im.test(text)) return "job";
@@ -42,7 +43,7 @@ function toRecord(text: string, kind: DocumentKind) {
         date: date("date"),
         dueDate: date("due date"),
         currency: get("currency"),
-        lines: [],
+        lines:list("line").flatMap(line=>{const m=/^(.+?)\s*[|:]\s*(\d+(?:\.\d+)?)$/.exec(line);return m?[{description:m[1],amount:Number(m[2])}]:[]}),
         subtotal: money("subtotal"),
         tax: money("tax"),
         total: money("total"),
@@ -109,7 +110,7 @@ function reviewResult<T extends Record<string, unknown>>(
 }
 
 export function extractLocal(text: string, kind = classify(text)) {
-  const data = schemas[kind].parse(toRecord(text.slice(0, 20_000), kind));
+  text=text.replace(/^factura \/ invoice/im,"Invoice"); const data = schemas[kind].parse(toRecord(text.slice(0, 20_000), kind));
   const confidence = Object.fromEntries(
     Object.entries(data).map(([name, value]) => [
       name,

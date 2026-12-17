@@ -1,0 +1,5 @@
+From: customer0@example.test
+To: help@example.test
+Subject: Damaged delivery. Urgent replacement needed
+
+Regarding order 730.
