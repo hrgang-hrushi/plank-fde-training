@@ -1,3 +1,4 @@
+import { authorize, type Principal } from "./workspace-access";
 import { z } from "zod";
 import { tool } from "./tools";
 import { query } from "./db";
@@ -9,7 +10,11 @@ export type TicketSource = {
   call(name: string, input: Record<string, unknown>): Promise<unknown>;
 };
 
-export function ticketTools(source: TicketSource, workspace: string) {
+export function ticketTools(
+  source: TicketSource,
+  workspace: string,
+  actor: Principal,
+) {
   z.string()
     .regex(/^[a-z][a-z0-9-]{0,63}$/)
     .parse(workspace);
@@ -19,6 +24,7 @@ export function ticketTools(source: TicketSource, workspace: string) {
       "Read one issue in the training repository.",
       z.object({ number: issue }),
       async ({ number }) => {
+        authorize(actor, workspace, "read");
         const raw = await source.call("issue_read", {
           ...repo,
           method: "get",
@@ -39,6 +45,7 @@ export function ticketTools(source: TicketSource, workspace: string) {
       "Read up to ten recently updated issues.",
       z.object({ count: z.number().int().min(1).max(10) }),
       async ({ count }) => {
+        authorize(actor, workspace, "read");
         const raw = await source.call("list_issues", {
           ...repo,
           perPage: count,
@@ -65,6 +72,7 @@ export function ticketTools(source: TicketSource, workspace: string) {
         dryRun: z.boolean().default(true),
       }),
       async ({ number, body, key, dryRun }) => {
+        authorize(actor, workspace, "draft");
         const draft = { number, body: digest(body) };
         if (dryRun) return { draft, saved: false };
         const [stored] = await query<{ number: number; body: string }>(

@@ -57,3 +57,16 @@ export async function watch() {
     );
   return alerts;
 }
+
+/** Retention operates on timestamps without logging any stored data. */
+export async function pruneTelemetry() {
+  await query(
+    "delete from traces where created_at < now() - interval '30 days'",
+  );
+  await query(
+    "delete from failovers where created_at < now() - interval '30 days'",
+  );
+  await query(
+    "delete from visitor_limits where started < now() - interval '1 day'",
+  );
+}
