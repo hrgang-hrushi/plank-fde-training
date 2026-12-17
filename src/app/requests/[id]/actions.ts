@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { investigate } from "@/lib/investigate";
+import { investigateTicket } from "@/lib/analyst";
 import { saveReport } from "@/lib/reports";
 import { track } from "@/lib/analytics";
 import {
@@ -51,7 +51,7 @@ export async function changeAssignee(
 export async function investigateRequest(id: string): Promise<void> {
   const request = await getRequest(id);
   if (!request) return;
-  const result = await investigate(
+  const result = await investigateTicket(
     [request.title, request.details].filter(Boolean).join("\n"),
   );
   const saved = await saveReport(id, result);
