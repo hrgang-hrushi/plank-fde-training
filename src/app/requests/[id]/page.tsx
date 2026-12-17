@@ -1,3 +1,5 @@
+import { RecordingUpload, RecordingQuestion } from "@/components/recordings";
+import { listRecordings } from "@/lib/recordings";
 import Markdown from "react-markdown";
 import { InvestigateButton } from "@/components/investigate-button";
 import { latestReport } from "@/lib/reports";
@@ -153,6 +155,18 @@ async function RequestDetail({ id }: { id: string }) {
             No investigation report yet.
           </p>
         )}
+      </section>
+      <section className="space-y-4 border-t pt-5">
+        <h2 className="font-semibold">Recordings</h2>
+        <RecordingUpload id={id} />
+        {(await listRecordings(request.id)).map((r) => (
+          <div className="space-y-2 rounded border p-4 break-words" key={r.id}>
+            <strong>{r.name}</strong> · {Math.ceil(r.seconds)}s ·{" "}
+            {CREATED_FORMAT.format(new Date(r.created_at))} UTC
+            <p className="whitespace-pre-wrap">{r.summary}</p>
+            <RecordingQuestion scenes={r.scenes} />
+          </div>
+        ))}
       </section>
     </article>
   );

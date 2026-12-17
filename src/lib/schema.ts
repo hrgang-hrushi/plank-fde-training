@@ -57,4 +57,5 @@ export const SCHEMA: readonly string[] = [
     seq bigint generated always as identity
   )`,
   `create index if not exists reports_latest_idx on reports(request_id, created_at desc, seq desc)`,
+  `create table if not exists recordings(id uuid primary key, request_id uuid not null references requests(id) on delete cascade, name text not null, seconds float not null, scenes jsonb not null, summary text not null,created_at timestamptz default now())`,
 ];

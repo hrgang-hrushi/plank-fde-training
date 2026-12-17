@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { refresh } from "next/cache";
 import { investigateTicket } from "@/lib/analyst";
 import { saveReport } from "@/lib/reports";
@@ -61,4 +62,10 @@ export async function investigateRequest(id: string): Promise<void> {
       dollars: result.dollars,
     });
   refresh();
+}
+
+import { saveRecording } from "@/lib/recordings";
+export async function attachRecording(id: string, input: unknown) {
+  await saveRecording(id, input);
+  revalidatePath("/requests/" + id);
 }
