@@ -1,9 +1,9 @@
 "use client";
-import {useRouter} from "next/navigation"
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "./ui/button";
 export function DocumentUpload() {
-const router=useRouter()
+  const router = useRouter();
   const [message, set] = useState("");
   return (
     <form
